@@ -50,8 +50,10 @@ haproxy_cmd() {
 }
 
 server_field() { # $1 = slot, $2 = CSV column number (18 = status)
-  printf 'show stat\n' | socat - UNIX-CONNECT:"$HAPROXY_SOCKET" STDIO 2>/dev/null \
-    | awk -F, -v b="$BACKEND" -v s="$1" -v c="$2" '$1==b && $2==s { gsub(/\r/,"",$c); print $c; exit }'
+  local out
+  out="$(printf 'show stat\n' | socat - UNIX-CONNECT:"$HAPROXY_SOCKET" 2>/dev/null)"
+  printf '%s\n' "$out" | awk -F, -v b="$BACKEND" -v s="$1" -v c="$2" \
+    '$1==b && $2==s { gsub(/\r/,"",$c); val=$c } END { print val }'
 }
 
 mkdir -p "$DATA_DIR"
