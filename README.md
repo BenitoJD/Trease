@@ -10,8 +10,8 @@ Trisea Club branding, shooting-specific copy and real air rifle / air pistol pho
 the internet.
 
 **Production:** <https://trisea.club> — runs on the manageserver VPS (`45.196.196.10`) behind
-nginx + Let's Encrypt, deployed by GitHub Actions with blue/green zero-downtime releases.
-Runbook: [deploy/README.md](./deploy/README.md).
+nginx (TLS via Let's Encrypt) → HAProxy → blue/green Docker slots, deployed by GitHub Actions
+with runtime-switched zero-downtime releases. Runbook: [deploy/README.md](./deploy/README.md).
 
 ---
 
@@ -38,9 +38,10 @@ Runbook: [deploy/README.md](./deploy/README.md).
   `sitemap.xml`, `robots.txt`, SVG favicon (`app/icon.svg`).
 - **Extra routes** — `/privacy`, `/terms`, `/api/health` (JSON health check), custom 404 page.
 - **Docker + zero-downtime delivery** — multi-stage `Dockerfile` (Next `standalone`, non-root
-  uid 1001, container healthcheck), nginx TLS reverse proxy, blue/green `deploy/deploy.sh`
-  (idle slot → health gate → validated upstream rewrite → nginx graceful reload → drain old),
-  and GitHub Actions pipelines for CI and production deploys to GHCR → VPS.
+  uid 1001, container healthcheck), nginx TLS reverse proxy, HAProxy runtime-switched
+  blue/green slots (`deploy/deploy.sh`: pull → start idle slot in MAINT → health gate →
+  HAProxy READY/UP → DRAIN old → remove old; no nginx reload, no proxy restart), and GitHub
+  Actions pipelines for CI and production deploys to GHCR → VPS.
 - **Accessibility** — semantic landmarks, labelled controls, `aria-expanded`/`aria-live`
   states, keyboard Escape to close menu/search, focus-visible rings, alt text for photos.
 
@@ -53,7 +54,7 @@ Runbook: [deploy/README.md](./deploy/README.md).
 | Images | Local optimised JPEGs in `public/media/`, served through `next/image` |
 | Backend | Next.js route handlers `app/api/join/route.ts` + `app/api/health/route.ts` (Node runtime), host-mounted JSON store or webhook |
 | Delivery | Multi-stage `Dockerfile` (`node:24-bookworm-slim` → `output: "standalone"`), image pushed to `ghcr.io/benitojd/trisea-club` by GitHub Actions |
-| Hosting | manageserver VPS (`vm443531336`, Ubuntu 24.04, 1 vCPU / 1 GB): nginx + Let's Encrypt, two Docker slots on `127.0.0.1:3101/3102` |
+| Hosting | manageserver VPS (`vm443531336`, Ubuntu 24.04, 1 vCPU / 1 GB): nginx + Let's Encrypt → HAProxy `127.0.0.1:3100` → two Docker slots on `127.0.0.1:3101/3102` |
 | CI/CD | GitHub Actions: `ci.yml` (PR verify + smoke tests), `deploy.yml` (build/push image → SSH blue/green deploy → production checks) |
 | Tooling | `next dev`, `next build`, `next start`, `tsc --noEmit` — no UI/CDN dependencies |
 
@@ -112,7 +113,8 @@ Dockerfile             Multi-stage production image (Next standalone, non-root, 
 .dockerignore          Keeps node_modules/.next/.git/deploy docs out of the image build
 deploy/
   deploy.sh            Blue/green zero-downtime deploy script (also installed at /opt/trisea/deploy.sh)
-  nginx/trisea.conf    Production TLS reverse-proxy vhost (trisea.club + www → apex)
+  haproxy/haproxy.cfg  Blue/green backend + admin socket at /run/haproxy/admin.sock
+  nginx/trisea.conf    Production TLS reverse-proxy vhost (trisea.club + www → apex, proxies to HAProxy :3100)
   nginx/bootstrap.conf HTTP-only vhost used once for the ACME challenge
   README.md            Full production runbook: architecture, SSH, secrets, rollback, bootstrap
 .github/workflows/
@@ -167,43 +169,51 @@ Copy `.env.example` to `.env.local` if you need either option:
 ## Deployment (production)
 
 Production is the manageserver VPS (`45.196.196.10`) — DNS for `trisea.club` and
-`www.trisea.club` already points there. Full runbook: **[deploy/README.md](./deploy/README.md)**.
+`www.trisea.club` points there. Full runbook: **[deploy/README.md](./deploy/README.md)**.
 
 ```
+Client ──443──▶ nginx (TLS, HTTP/2, gzip, HSTS) ──▶ HAProxy 127.0.0.1:3100
+                                                      ├─▶ blue  127.0.0.1:3101  (Docker, Next standalone)
+                                                      └─▶ green 127.0.0.1:3102  (Docker, Next standalone)
+                                                             └─ /data ← bind mount /opt/trisea/data (leads.json)
+
 GitHub main push
    └─▶ Actions deploy.yml
          ├─ build job: npm ci → tsc → docker buildx (Dockerfile, Next standalone)
          │             push ghcr.io/benitojd/trisea-club:sha-<full-sha> + :latest
          └─ deploy job: SSH → docker login ghcr.io (job token only) → deploy/deploy.sh <image>
-                ├─ pull image while current container keeps serving
-                ├─ start new image in idle slot (blue 127.0.0.1:3101 / green 127.0.0.1:3102)
-                ├─ wait for /api/health + home page 200 (60 s gate)
-                ├─ rewrite /etc/nginx/conf.d/trisea-upstream.conf → nginx -t → systemctl reload nginx
-                ├─ drain & remove old slot      (nginx reload is graceful: zero dropped requests)
-                └─ verify https://trisea.club, http→https and www→apex redirects
+                ├─ docker pull while active slot keeps serving
+                ├─ park idle slot in HAProxy MAINT, start new container there
+                ├─ health gate: /api/health + SSR home page 200 (60 s)
+                ├─ HAProxy: new slot READY → wait status UP → old slot DRAIN (in-flight finish)
+                ├─ after 5 s drain: old slot MAINT, stop/remove old container, record active slot
+                └─ verify https://trisea.club health, homepage, http→https and www→apex redirects
 ```
 
-- **Zero downtime:** the live container is never replaced in place. If pull/start/health fails,
-  the old slot keeps serving; if `nginx -t` fails the previous upstream is restored. `flock` +
-  Actions `concurrency` prevent overlapping deploys. Verified with continuous health checks
-  during a live redeploy.
+- **Zero downtime:** traffic switching uses the HAProxy Runtime API over its admin socket —
+  nginx is never reloaded and HAProxy is never restarted during a deploy, so there is no
+  listen-socket handoff gap. New connections go only to the verified-healthy new slot; existing
+  requests finish on the old slot. Continuous monitoring during live blue↔green switches
+  recorded **0 failed requests**. Before activation, any failure (pull/start/health/UP) leaves
+  the old slot serving; if the new slot fails during drain the old slot is re-enabled.
+  `flock` + Actions `concurrency` prevent overlapping deploys.
 - **TLS:** Let's Encrypt certificate for `trisea.club` + `www.trisea.club` via certbot webroot;
   `certbot.timer` renews automatically and reloads nginx via deploy hook. HTTP redirects to
-  `https://trisea.club`, `www` redirects to apex.
+  `https://trisea.club`, `www` redirects to apex. `/api/health` and all pages verified on HTTPS.
 - **HTTP/2, gzip, HSTS + security headers, immutable caching** for `/_next/static/*` configured
-  in `deploy/nginx/trisea.conf`; only ports 22/80/443 are open (ufw), app ports bind loopback.
+  in `deploy/nginx/trisea.conf`; only ports 22/80/443 are open (ufw); app/HAProxy ports bind
+  loopback only.
 - **Leads:** `/opt/trisea/data/leads.json` on the host, bind-mounted at `/data` in whichever
-  container is active (uid 1001 writable).
+  slot is active (uid 1001 writable) — survives redeploys and rollbacks.
 - **Image:** `ghcr.io/benitojd/trisea-club` (tags `:latest` and `:sha-<40-char-sha>`), built by
-  Actions; base `node:24-bookworm-slim`, runs `node server.js` as non-root user, has a Docker
+  Actions; base `node:24-bookworm-slim`, runs `node server.js` as non-root, Docker
   `HEALTHCHECK` on `/api/health`.
-- **Rollback:** re-deploy the previous immutable image tag through `deploy/deploy.sh` (or
-  re-run `deploy.yml` on the last good commit); because the swap is blue/green, rollback is
-  also zero-downtime.
+- **Rollback:** deploy the previous immutable image tag through `deploy/deploy.sh` (or re-run
+  `deploy.yml` on the last good commit) — also a zero-downtime blue/green swap.
 - **SSH:** dedicated ed25519 key `~/.ssh/trisea_deploy` installed on the VPS for
-  `ssh trisea` / `ssh trisea-prod`, same key stored as repo secret `SSH_PRIVATE_KEY`; host key
-  pinned in `SSH_KNOWN_HOSTS`. Repo secrets: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`,
-  `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PORT`.
+  `ssh trisea` / `ssh trisea-prod`; the same key is repo secret `SSH_PRIVATE_KEY` and the host
+  key is pinned in `SSH_KNOWN_HOSTS`. Secrets: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`,
+  `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PORT`. ufw allows only OpenSSH + Nginx Full.
 - **Vercel alternative:** the same repo also builds and runs on Vercel/any Node host
   (`npm run build && npm start`); set `TRISEA_LEADS_WEBHOOK` there because the filesystem is
   ephemeral. Production for trisea.club is the VPS.

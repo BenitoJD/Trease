@@ -1,38 +1,55 @@
 # Trisea Club — production deployment runbook
 
 Production runs on the **manageserver VPS** (`vm443531336.manageserver.in`,
-`45.196.196.10`, Ubuntu 24.04, 1 vCPU / 1 GB RAM) behind **nginx** with a
-**Let's Encrypt** certificate for `trisea.club` + `www.trisea.club`.
+`45.196.196.10`, Ubuntu 24.04, 1 vCPU / 1 GB RAM):
 
 ```
-                 ┌──────────────────────────── VPS 45.196.196.10 ───────────────────────────┐
-  Browser ──443──▶  nginx (TLS, HTTP/2, gzip, security headers)                             │
-  (trisea.club)     │  upstream trisea_app  (written by deploy.sh, reloaded gracefully)     │
-                    ├──▶ 127.0.0.1:3101  trisea-blue   (active OR idle slot, Docker container) │
-                    └──▶ 127.0.0.1:3102  trisea-green  (idle OR active slot, Docker container) │
-                                    │                                                        │
-                                    └── /data  ←── bind mount /opt/trisea/data (leads.json)   │
-                 └───────────────────────────────────────────────────────────────────────────┘
+                 ┌────────────────────────────── VPS 45.196.196.10 ─────────────────────────────┐
+  Browser ──443──▶  nginx  (TLS, HTTP/2, gzip, HSTS + security headers)                        │
+  (trisea.club)     │  static proxy_pass http://127.0.0.1:3100 (never reloaded during deploys) │
+                    ▼                                                                           │
+                    HAProxy 127.0.0.1:3100  (backend trisea_app, HTTP health checks)             │
+                    ├──▶ 127.0.0.1:3101  trisea-blue   (one slot active, the other parked)       │
+                    └──▶ 127.0.0.1:3102  trisea-green  (state switched via Runtime API)         │
+                                    │                                                           │
+                                    └── /data ←── bind mount /opt/trisea/data (leads.json)     │
+                 └──────────────────────────────────────────────────────────────────────────────┘
    :80  → ACME challenge + 301 redirect to https://trisea.club
    :443 www.trisea.club → 301 redirect to https://trisea.club
-   Only 22, 80, 443 are open (ufw); app ports bind to 127.0.0.1 only.
+   Only 22, 80, 443 open (ufw); app/HAProxy ports bind loopback only.
 ```
 
-## Why blue/green
+## Why blue/green with a runtime-switched HAProxy
 
-Each deployment starts the **new** container on the idle local port while the
-old container keeps serving every request. The script waits for
-`/api/health` + the SSR home page to return 200, rewrites the nginx upstream
-(`/etc/nginx/conf.d/trisea-upstream.conf`), validates with `nginx -t`, and does
-a graceful `systemctl reload nginx` (old workers finish in-flight requests,
-new workers immediately hit the new slot). Only then is the old container
-stopped with a 30 s drain window. **Any failure before the nginx reload leaves
-the old container serving untouched** — there is never a moment without a
-healthy upstream and the published port never changes.
+nginx stays a plain TLS front and always proxies to the stable local address
+`127.0.0.1:3100` (HAProxy). HAProxy has both slots statically configured as
+servers in backend `trisea_app` (`blue 127.0.0.1:3101`, `green 127.0.0.1:3102`)
+with HTTP health checks on `/api/health`.
 
-For database-free state, the only mutable data (`data/leads.json` from the
-join form) lives on the host at `/opt/trisea/data` and is bind-mounted into
-whichever container is active, so leads survive every deployment and rollback.
+Every deployment runs `deploy/deploy.sh` (also installed at
+`/opt/trisea/deploy.sh`):
+
+1. Pull the new image while the active container keeps serving every request.
+2. Park the idle slot in HAProxy `MAINT`, start the new container there.
+3. Wait for `http://127.0.0.1:<slot>/api/health` **and** the SSR home page (60 s gate).
+4. Set the new slot `READY` in HAProxy via the admin socket (`socat`); wait until
+   `show stat` reports it `UP` (old slot still `READY` during this step).
+5. Set the old slot `DRAIN`: new connections go only to the new slot while
+   in-flight requests finish on the old container.
+6. After a 5 s drain window, set the old slot `MAINT`, stop + remove the old
+   container, record the new `active_color`.
+7. Prune images unused for 14 days.
+
+**No nginx reload, no HAProxy restart, no published-port change, no moment
+without a healthy backend.** Before step 4 any failure (pull, run, health gate,
+HAProxy UP timeout) leaves the old slot fully live and untouched. During step 5
+the script re-checks the new slot before removing the old container (if it went
+unhealthy it re-enables the old slot and aborts). `flock` in the script and
+`concurrency: production-deploy` in Actions prevent overlapping deployments.
+
+The only mutable state (`data/leads.json` from the join form) lives on the host
+at `/opt/trisea/data`, bind-mounted at `/data` into whichever slot is active, so
+leads survive every deploy and rollback.
 
 ## Server layout
 
@@ -43,7 +60,8 @@ whichever container is active, so leads survive every deployment and rollback.
 | `/opt/trisea/data/leads.json` | Persisted join-form leads (uid 1001, gitignored) |
 | `/opt/trisea/app.env` | Optional runtime env (`TRISEA_LEADS_WEBHOOK=...`), chmod 600 |
 | `/etc/nginx/sites-available/trisea.conf` | TLS reverse proxy (source: `deploy/nginx/trisea.conf`) |
-| `/etc/nginx/conf.d/trisea-upstream.conf` | Written by `deploy.sh` on every switch |
+| `/etc/haproxy/haproxy.cfg` | Loopback blue/green proxy + admin socket (source: `deploy/haproxy/haproxy.cfg`) |
+| `/run/haproxy/admin.sock` | HAProxy Runtime API socket used by `deploy.sh` |
 | `/etc/letsencrypt/live/trisea.club/` | Let's Encrypt certificate (auto-renewed by `certbot.timer`) |
 | `/var/www/certbot` | ACME webroot |
 
@@ -67,9 +85,10 @@ Host trisea trisea-prod
   Actions can deploy non-interactively. Rotate by generating a new keypair,
   replacing the `authorized_keys` entry, updating the secret, and verifying with
   `ssh trisea hostname`.
+- Host key pinned in repo secret `SSH_KNOWN_HOSTS`.
 - Root password login via the hosting panel remains enabled as a fallback;
-  consider disabling `PasswordAuthentication` in sshd once all operators use
-  keys (and after changing the panel password, since it was shared in chat).
+  consider disabling `PasswordAuthentication` once all operators use keys (and
+  changing the panel password, since it was shared in chat).
 
 ## GitHub Actions pipelines
 
@@ -78,17 +97,17 @@ Workflows live in `.github/workflows/`:
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` | PRs, pushes to non-`main` branches, manual | `npm ci` → `tsc --noEmit` → `next build` → boot production server → smoke-test `/api/health`, `/`, `robots.txt`, `sitemap.xml`, `/api/join` (valid + invalid) |
-| `deploy.yml` | Push to `main`, manual (`workflow_dispatch`) | **build job:** typecheck → build Docker image with Buildx → push `ghcr.io/benitojd/trisea-club:sha-<full-sha>` + `:latest` (GHA layer cache). **deploy job:** install SSH key/host key → pass short-lived `GITHUB_TOKEN` to the VPS to `docker login ghcr.io` for the deploy only → run `deploy/deploy.sh <image>` over SSH (blue/green swap) → verify `https://trisea.club` health, homepage, HTTP→HTTPS and www redirects |
+| `deploy.yml` | Push to `main`, manual (`workflow_dispatch`) | **build job:** typecheck → Docker Buildx → push `ghcr.io/benitojd/trisea-club:sha-<full-sha>` + `:latest` (GHA layer cache). **deploy job:** install SSH key/host key → pass the job's short-lived `GITHUB_TOKEN` to the VPS to `docker login ghcr.io` for the deploy only → stream `deploy/deploy.sh <image>` over SSH (blue/green HAProxy switch) → verify `https://trisea.club` health, homepage, HTTP→HTTPS and www redirects |
 
 `deploy.yml` uses `concurrency: production-deploy` (no cancel-in-progress), so
-two pushes queue rather than racing. `deploy.sh` also holds a `flock`, making
+two pushes queue instead of racing. `deploy.sh` also holds a `flock`, making
 concurrent or manual deployments safe.
 
 ### Required repository secrets
 
 | Secret | Value |
 | --- | --- |
-| `SSH_PRIVATE_KEY` | Private key `~/.ssh/trisea_deploy` (PEM/OpenSSH format) |
+| `SSH_PRIVATE_KEY` | Private key `~/.ssh/trisea_deploy` (OpenSSH/PEM format) |
 | `SSH_KNOWN_HOSTS` | `ssh-keyscan -H -p 22 -t ed25519 45.196.196.10` output |
 | `DEPLOY_HOST` | `45.196.196.10` |
 | `DEPLOY_USER` | `root` |
@@ -107,19 +126,19 @@ gh secret set DEPLOY_PORT --repo BenitoJD/Trease --body '22'
 ## Manual deploys & operations
 
 ```bash
-# Trigger a production workflow from main without a new commit
+# Trigger a production workflow from main without a new commit (also our zero-downtime drill)
 gh workflow run deploy.yml --repo BenitoJD/Trease --ref main
 gh run list --repo BenitoJD/Trease --workflow deploy.yml --limit 5
 gh run watch --repo BenitoJD/Trease <run-id>
 
-# Deploy a specific image straight from the VPS (already public on GHCR)
-ssh trisea 'docker login ghcr.io ... && /opt/trisea/deploy.sh ghcr.io/benitojd/trisea-club:latest'
+# Deploy a specific image straight from the VPS
+ssh trisea 'docker login ghcr.io -u BenitoJD --password-stdin <<< "<token>" && /opt/trisea/deploy.sh ghcr.io/benitojd/trisea-club:latest'
 
 # Or stream the repo script over SSH (what the workflow does)
 ssh trisea 'bash -s -- ghcr.io/benitojd/trisea-club:latest' < deploy/deploy.sh
 
 # Status
-ssh trisea 'cat /opt/trisea/active_color; docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"; cat /etc/nginx/conf.d/trisea-upstream.conf; curl -s https://trisea.club/api/health'
+ssh trisea 'cat /opt/trisea/active_color; docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"; printf "show stat\n" | socat - UNIX-CONNECT:/run/haproxy/admin.sock | awk -F, "\$1==\"trisea_app\" {print \$2, \$18}"; curl -s https://trisea.club/api/health'
 
 # Logs of the active slot
 ssh trisea 'docker logs --tail 100 trisea-$(cat /opt/trisea/active_color)'
@@ -131,25 +150,27 @@ ssh trisea 'cat /opt/trisea/data/leads.json'
 
 ### Rollback
 
-`deploy.yml` and `deploy.sh` deploy immutable `sha-<git-sha>` images (`:latest`
-is also pushed). To roll back, trigger `deploy.yml` on the last good commit or
-call the server script with that SHA tag:
+Every main commit pushes an immutable `:sha-<full-40-char-sha>` image (plus
+`:latest`). To roll back, deploy the last good image tag — it's another
+zero-downtime blue/green swap:
 
 ```bash
-ssh trisea 'docker pull ghcr.io/benitojd/trisea-club:sha-<good-sha> && bash -s -- ghcr.io/benitojd/trisea-club:sha-<good-sha>' < deploy/deploy.sh
+ssh trisea 'bash -s -- ghcr.io/benitojd/trisea-club:sha-<good-sha>' < deploy/deploy.sh
 ```
 
-Because the swap is blue/green, rollback is just another zero-downtime deploy.
+(or re-run `deploy.yml` on the last good commit via `workflow_dispatch`). Ensure
+the server is logged in to GHCR for a private package, or make the GHCR package
+public for anonymous pulls.
 
 ### What happens if the new version is broken?
 
-1. `docker run` fails → script exits, old slot still live.
-2. Health check fails (container crashes or `/api/health` / home page not 200
-   within 60 s) → the new container is removed and the old slot keeps serving.
-3. `nginx -t` fails after rewriting the upstream → previous upstream is
-   restored, new container removed, old slot still live.
-4. Failure after nginx reload is practically limited to a nginx reload error,
-   in which case the script re-applies the previous upstream and reloads again.
+1. `docker pull` / `docker run` fails → script exits; old slot still serving.
+2. Health gate fails (container crashed or `/api/health` / home page not 200
+   within 60 s) → new container removed, HAProxy slot stays `MAINT`, old slot
+   untouched and live.
+3. HAProxy never marks the new slot `UP` → same rollback, old slot untouched.
+4. New slot turns unhealthy during the drain window → old slot is put back to
+   `READY`, new container removed, deploy aborts with old slot live.
 
 ## Fresh-server bootstrap (already completed on this VPS)
 
@@ -157,7 +178,7 @@ For reference if the server is ever rebuilt:
 
 ```bash
 # 1) Base packages
-apt-get update && apt-get install -y docker.io nginx certbot python3-certbot-nginx curl ufw
+apt-get update && apt-get install -y docker.io nginx haproxy socat certbot python3-certbot-nginx curl ufw
 
 # 2) Firewall
 ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw --force enable
@@ -168,22 +189,23 @@ chown -R 1001:1001 /opt/trisea/data        # container runs as uid 1001 (nextjs)
 printf '# TRISEA_LEADS_WEBHOOK=\n' > /opt/trisea/app.env && chmod 600 /opt/trisea/app.env
 
 # 4) DNS: trisea.club and www.trisea.club must already point at the VPS IP.
-# 5) Install the HTTP-only bootstrap vhost and obtain a cert (webroot + nginx reload hook)
+# 5) HTTP-only bootstrap vhost + Let's Encrypt certificate (webroot + nginx reload hook)
 cp deploy/nginx/bootstrap.conf /etc/nginx/sites-available/trisea.conf
 ln -sf /etc/nginx/sites-available/trisea.conf /etc/nginx/sites-enabled/trisea.conf
 rm -f /etc/nginx/sites-enabled/default && nginx -t && systemctl reload nginx
 certbot certonly --webroot -w /var/www/certbot -d trisea.club -d www.trisea.club \
   --non-interactive --agree-tos -m hello@trisea.club --deploy-hook "systemctl reload nginx"
 
-# 6) Write the initial upstream file, install the TLS vhost, reload nginx
-printf 'upstream trisea_app { server 127.0.0.1:3101; keepalive 16; }\n' > /etc/nginx/conf.d/trisea-upstream.conf
+# 6) TLS vhost -> HAProxy, HAProxy blue/green backend, deploy script
 cp deploy/nginx/trisea.conf /etc/nginx/sites-available/trisea.conf
+cp deploy/haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg
+haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl enable --now haproxy
 nginx -t && systemctl reload nginx
-
-# 7) Install the deploy script and run the first deployment (image from GHCR)
 install -m 755 deploy/deploy.sh /opt/trisea/deploy.sh
-#   then push to main (or trigger deploy.yml), which pulls the image, starts the
-#   blue slot on 3101, health-checks it, and hot-reloads nginx to make it live.
+
+# 7) Push to main (or trigger deploy.yml): the workflow builds the image on GHCR,
+#    then deploy.sh starts the blue slot on 3101, health-checks it, marks it READY
+#    in HAProxy and makes the site live. Both slots start UP/DOWN via health checks.
 ```
 
 Certificate renewal is handled by `certbot.timer` (enabled + active), with the
@@ -194,14 +216,19 @@ nginx reload deploy hook; verify with `certbot renew --dry-run` on the server.
 - Container image: `node:24-bookworm-slim` multi-stage build → Next.js
   `output: "standalone"` (`server.js`), non-root uid 1001, Docker `HEALTHCHECK`
   against `/api/health`.
-- Ports: each slot binds `127.0.0.1:3101` / `127.0.0.1:3102` → container `:3000`;
-  Docker's published ports are loopback-only, external access goes through nginx.
+- Slots bind `127.0.0.1:3101` / `127.0.0.1:3102` → container `:3000`; HAProxy
+  listens `127.0.0.1:3100`; nginx terminates TLS on 443 and proxies to 3100.
+  Docker ports are loopback-only; only 22/80/443 are reachable externally.
 - Env: `DATA_DIR=/data` (bind mount from `/opt/trisea/data`), `NODE_ENV=production`.
-  Add `TRISEA_LEADS_WEBHOOK` to `/opt/trisea/app.env` if you'd rather forward
-  leads to a webhook/Zapier/Make endpoint.
+  Add `TRISEA_LEADS_WEBHOOK` to `/opt/trisea/app.env` if you prefer forwarding
+  leads to a webhook/Zapier/Make endpoint instead of the local JSON file.
 - Logs: Docker json-file capped at 10 MB × 3 per slot; nginx access/error logs in
-  `/var/log/nginx/trisea.*.log`.
-- Static assets (`/_next/static/*`) are served through nginx with
-  `Cache-Control: public, max-age=31536000, immutable` (content-hashed by Next).
-- `:latest` and `:sha-<full-40-char-sha>` tags are pushed for every main commit.
-  Images unused for 14 days are pruned after a successful deploy.
+  `/var/log/nginx/trisea.*.log`; HAProxy logs via syslog (`journalctl -u haproxy`).
+- Static assets (`/_next/static/*`) get `Cache-Control: public, max-age=31536000,
+  immutable` (content-hashed by Next); Next's image optimizer responses are
+  passed through with Next's cache headers.
+- `:latest` and `:sha-<40-char-sha>` tags are pushed for every main commit —
+  Actions always deploys the immutable SHA tag.
+- Zero-downtime drill: run a continuous HTTP monitor against `https://trisea.club`
+  & `/api/health`, trigger `workflow_dispatch` on `deploy.yml`, confirm the active
+  slot flips (blue ↔ green) and the monitor records 0 failed requests.
