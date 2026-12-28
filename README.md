@@ -138,9 +138,12 @@ Everything editable lives in **`lib/content.ts`**:
 - coaches (names, roles, photos), footer link columns, social URLs, form labels/messages
 
 Images live in `public/media/`; replace a file with the same name or update the path in
-`lib/content.ts`. Social links, coach identities, membership prices and
-`hello@trisea.club` are **placeholders** to confirm with the club before launch. No street
-address or phone number is shown, matching the reference layout.
+`lib/content.ts`. Contact details are configured in `site`: **email `deju@trisea.club`** and
+**WhatsApp / phone `+91 94881 70103`** — used by the hero lane-card actions, the footer
+“Prefer to talk?” block, the join-form error hint, privacy/terms pages, site search and
+JSON-LD (`telephone` + `contactPoint`). Social links, coach identities and membership prices
+remain **placeholders** to confirm with the club; no street address is shown, matching the
+reference layout.
 
 ### Environment variables (optional)
 

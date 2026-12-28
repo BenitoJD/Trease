@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { footer } from "@/lib/content";
+import { footer, site } from "@/lib/content";
 import { ChevronsRightIcon } from "./icons";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -100,6 +100,19 @@ export function JoinForm({ interest }: { interest?: string }) {
           Thanks! You’re on the list — we’ll be in touch soon.
         </p>
       ) : null}
+
+      <div className="rl-foot__contact">
+        <p>Prefer to talk? Reach us directly.</p>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a
+          href={site.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Chat on WhatsApp: ${site.phoneDisplay}`}
+        >
+          WhatsApp · {site.phoneDisplay}
+        </a>
+      </div>
     </form>
   );
 }

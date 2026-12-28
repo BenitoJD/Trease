@@ -3,7 +3,10 @@ export const site = {
   shortName: "Trisea",
   domain: "trisea.club",
   url: "https://trisea.club",
-  email: "hello@trisea.club",
+  email: "deju@trisea.club",
+  phoneDisplay: "+91 94881 70103",
+  phoneE164: "+919488170103",
+  whatsappUrl: "https://wa.me/919488170103",
   title: "Trisea Club — 10m Air Rifle & Air Pistol Shooting Club",
   description:
     "Trisea Club is a 10m air rifle and 10m air pistol shooting club. Book a lane, join a course or choose a membership and train with expert coaches.",
@@ -34,12 +37,12 @@ export const hero = {
     actions: [
       {
         label: "Email Trisea Club",
-        href: "mailto:hello@trisea.club?subject=Book%20a%20lane%20at%20Trisea%20Club",
+        href: "mailto:deju@trisea.club?subject=Book%20a%20lane%20at%20Trisea%20Club",
         icon: "mail" as const,
       },
       {
         label: "Chat on WhatsApp",
-        href: "https://wa.me/?text=I%27d%20like%20to%20book%20a%20lane%20at%20Trisea%20Club",
+        href: "https://wa.me/919488170103?text=I%27d%20like%20to%20book%20a%20lane%20at%20Trisea%20Club",
         icon: "chat" as const,
       },
       {
@@ -361,7 +364,7 @@ export const footer = {
     idle: "START AIMING",
     submitting: "SENDING...",
     success: "WELCOME TO TRISEA",
-    error: "Something went wrong. Please try again or email hello@trisea.club.",
+    error: "Something went wrong. Please try again or email deju@trisea.club.",
   },
   legal: [
     { label: "Privacy Policy", href: "/privacy" },

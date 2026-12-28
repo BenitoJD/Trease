@@ -58,9 +58,18 @@ export default function TermsPage() {
       </p>
 
       <h2>Contact</h2>
-      <p>
-        Questions about these terms? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
+      <p>Questions about these terms? Reach us directly:</p>
+      <ul className="rl-legal__contact">
+        <li>
+          Email: <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          WhatsApp:{" "}
+          <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            {site.phoneDisplay}
+          </a>
+        </li>
+      </ul>
     </LegalPage>
   );
 }

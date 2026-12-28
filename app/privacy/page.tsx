@@ -57,13 +57,26 @@ export default function PrivacyPage() {
       <p>
         You can ask us for a copy of the information we hold about you, ask us to correct it, or
         ask us to delete it at any time. To do so, email{" "}
-        <a href={`mailto:${site.email}`}>{site.email}</a>.
+        <a href={`mailto:${site.email}`}>{site.email}</a> or message us on WhatsApp at{" "}
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+          {site.phoneDisplay}
+        </a>
+        .
       </p>
 
       <h2>Contact</h2>
-      <p>
-        Questions about this policy? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
+      <p>Questions about this policy? Reach us directly:</p>
+      <ul className="rl-legal__contact">
+        <li>
+          Email: <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          WhatsApp:{" "}
+          <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            {site.phoneDisplay}
+          </a>
+        </li>
+      </ul>
     </LegalPage>
   );
 }

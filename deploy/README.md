@@ -195,7 +195,7 @@ cp deploy/nginx/bootstrap.conf /etc/nginx/sites-available/trisea.conf
 ln -sf /etc/nginx/sites-available/trisea.conf /etc/nginx/sites-enabled/trisea.conf
 rm -f /etc/nginx/sites-enabled/default && nginx -t && systemctl reload nginx
 certbot certonly --webroot -w /var/www/certbot -d trisea.club -d www.trisea.club \
-  --non-interactive --agree-tos -m hello@trisea.club --deploy-hook "systemctl reload nginx"
+  --non-interactive --agree-tos -m deju@trisea.club --deploy-hook "systemctl reload nginx"
 
 # 6) TLS vhost -> HAProxy, HAProxy blue/green backend, deploy script
 cp deploy/nginx/trisea.conf /etc/nginx/sites-available/trisea.conf

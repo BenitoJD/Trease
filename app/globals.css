@@ -937,3 +937,41 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 
   .rl-foot { padding: 24px 14px 22px; column-gap: 12px; }
 }
+
+/* ==========================================================================
+   Contact details — footer join card & legal pages
+   ========================================================================== */
+.rl-foot__contact {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 2px;
+  text-align: left;
+}
+.rl-foot__contact p {
+  margin: 0 0 2px;
+  color: #777;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+.rl-foot__col .rl-foot__contact a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  overflow-wrap: anywhere;
+}
+.rl-foot__col .rl-foot__contact a:hover {
+  color: var(--olive);
+}
+.rl-legal__contact {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-legal__contact li {
+  margin: 0;
+}

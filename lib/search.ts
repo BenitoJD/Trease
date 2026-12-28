@@ -42,7 +42,8 @@ const quickLinks: SearchItem[] = [
     category: "Contact",
     description: "Get in touch and start your shooting journey",
     href: "#contact",
-    keywords: "contact join email book now get in touch start aiming",
+    keywords:
+      "contact join email book now get in touch start aiming whatsapp phone deju 94881 70103",
   },
 ];
 
