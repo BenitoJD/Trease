@@ -784,3 +784,156 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-legal__card { padding: 26px 20px; border-radius: 20px; }
   .rl-legal h1 { font-size: 34px; }
 }
+
+/* ==========================================================================
+   Responsive refinements — every viewport from Galaxy Fold (280px) to 4K
+   ========================================================================== */
+
+/* --- Phones & small tablets: keep the two aim cards equal width even when the
+       gauge's min-content is wider than its column (280–360px devices). --- */
+@media (max-width: 767px) {
+  .rl-aim__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rl-gauge { min-width: 0; }
+  .rl-aim__minis { min-width: 0; }
+  .rl-gauge__dial { width: clamp(104px, 33vw, 128px); }
+}
+
+/* --- Large / tall desktops (1440p, 4K, ultra-wide): cap the hero height so it
+       stays a landscape frame matching the 2200×1340 hero photo instead of
+       stretching to a full portrait column on tall screens. --- */
+@media (min-width: 1024px) {
+  .rl-hero { height: clamp(620px, calc(100svh - 48 * var(--u)), calc(860 * var(--u))); }
+}
+
+/* --- Short landscape phones (iPhone SE/14 landscape, Galaxy landscape, etc.) --- */
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 480px) {
+  .rl-hero { --photo-h: 300px; min-height: 0; }
+  .rl-copy { margin-top: -48px; padding: 0 18px 20px; }
+  .rl-h1 { font-size: 34px; }
+  .rl-lede { max-width: 330px; margin-top: 12px; font-size: 14px; line-height: 19px; }
+  .rl-ctas { margin-top: 16px; }
+  .rl-cta { height: 40px; }
+  .rl-cta .rl-circle { width: 30px; height: 30px; }
+  .rl-app { gap: 12px; margin-top: 8px; padding: 14px 16px 14px 20px; border-radius: 16px; }
+  .rl-app__title { font-size: 16px; line-height: 20px; }
+  .rl-store { width: 28px; height: 28px; }
+}
+
+/* --- Short landscape tablets (768–1023px wide, e.g. iPad Mini landscape / 844×390) --- */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (max-height: 560px) {
+  .rl-hero { height: max(540px, calc(100svh - 28px)); }
+  .rl-notch { width: 200px; height: 50px; }
+  .rl-brand { top: -2px; font-size: 16px; gap: 4px; }
+  .rl-brand svg { width: 18px; height: 18px; }
+  .rl-nav { inset: 10px 12px auto; }
+  .rl-copy { left: 28px; right: 28px; bottom: 24px; }
+  .rl-h1 { max-width: 520px; font-size: 52px; }
+  .rl-lede { max-width: 420px; margin-top: 18px; font-size: 15px; line-height: 21px; }
+  .rl-ctas { margin-top: 24px; }
+}
+
+/* --- Very narrow phones: Galaxy Fold cover screen (280px), 320px-class phones --- */
+@media (max-width: 359px) {
+  /* Hero */
+  .rl-h1 { font-size: clamp(32px, 11.5vw, 42px); letter-spacing: -0.04em; }
+  .rl-lede { margin-top: 14px; font-size: 14px; line-height: 20px; }
+  .rl-ctas { gap: 8px; margin-top: 18px; }
+  .rl-cta { gap: 8px; height: 42px; padding: 0 5px 0 12px; font-size: 14px; }
+  .rl-cta .rl-circle { width: 30px; height: 30px; }
+  .rl-app { gap: 10px; margin-top: 8px; padding: 16px 14px 16px 18px; border-radius: 16px; }
+  .rl-app__title { font-size: 16px; line-height: 20px; }
+  .rl-bolt { width: 16px; height: 16px; margin: 0 2px; }
+  .rl-bolt svg { width: 8px; height: 8px; }
+  .rl-stores { gap: 2px; padding: 3px; }
+  .rl-store { width: 28px; height: 28px; }
+  .rl-store svg { width: 12px; height: 12px; }
+
+  /* Programs — refer box: keep the share button on one line next to faces */
+  .rl-refer { padding: 22px 18px 24px; column-gap: 8px; }
+  .rl-refer__title { margin-bottom: 12px; font-size: 20px; }
+  .rl-refer__share { gap: 7px; height: 38px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+  .rl-refer__share svg { width: 12px; height: 12px; }
+  .rl-refer__faces img { width: 32px; height: 32px; }
+  .rl-refer__faces img + img { margin-left: -10px; }
+  .rl-refer__cursor { left: 108px; width: 34px; height: 34px; }
+
+  /* Experience card: smaller tokens so title, faces, text and button never collide */
+  .rl-exp__badge { top: 14px; left: 14px; width: 40px; height: 40px; }
+  .rl-exp__badge svg { width: 17px; height: 17px; }
+  .rl-exp__faces { top: 60px; left: 14px; padding: 5px 12px 5px 5px; }
+  .rl-exp__faces .rl-faces img { width: 34px; height: 34px; }
+  .rl-exp__faces .rl-faces img + img { margin-left: -10px; }
+  .rl-exp__plus { width: 22px; height: 22px; margin-left: -6px; }
+  .rl-exp__plus svg { width: 12px; height: 12px; }
+  .rl-exp__title { left: 16px; bottom: 58px; font-size: 34px; }
+  .rl-exp__text { left: 16px; bottom: 14px; max-width: 170px; font-size: 12px; line-height: 18px; }
+  .rl-exp__go { right: 12px; bottom: 14px; width: 44px; height: 44px; }
+  .rl-exp__go svg { width: 18px; height: 18px; }
+
+  /* Gauge + attention card */
+  .rl-gauge { padding: 16px 12px; }
+  .rl-gauge__dial { width: 104px; }
+  .rl-gauge__title { margin-top: 12px; font-size: 18px; line-height: 22px; }
+  .rl-mini__plus { top: 10px; left: 12px; width: 28px; height: 28px; }
+  .rl-mini__plus svg { width: 14px; height: 14px; }
+  .rl-mini__face { top: 8px; right: 6px; width: 40px; height: 40px; }
+  .rl-mini__title { left: 12px; bottom: 10px; max-width: calc(100% - 22px); font-size: 16px; line-height: 19px; }
+
+  /* Membership plans: keep price on one line and title inside the card */
+  .rl-plan { padding: 80px 14px 24px; border-radius: 22px; }
+  .rl-plan__badge { top: 16px; left: 14px; height: 32px; padding: 0 12px; font-size: 15px; }
+  .rl-plan__rec { top: 14px; right: 12px; gap: 3px; max-width: 108px; font-size: 11px; line-height: 13px; }
+  .rl-plan__rec .rl-faces img { width: 40px; height: 40px; }
+  .rl-plan__rec .rl-faces img + img { margin-left: -12px; }
+  .rl-plan__expiry { height: 32px; margin-top: 22px; padding: 0 10px; font-size: 14px; }
+  .rl-plan__title { margin-top: 18px; font-size: clamp(34px, 11.5vw, 46px); line-height: 1.05; }
+  .rl-plan__sub { margin-top: 10px; font-size: 16px; }
+  .rl-plan__price { gap: 8px; height: 64px; margin-top: 22px; padding: 0 18px; }
+  .rl-plan__price b { font-size: 34px; }
+  .rl-plan__price span { font-size: 13px; }
+  .rl-plan__go { width: 56px; height: 56px; margin-top: 16px; }
+  .rl-plan__go svg { width: 22px; height: 22px; }
+
+  /* Footer: tighter gutters; legal + copyright stack instead of squeezing columns */
+  .rl-foot { padding: 28px 18px 24px; column-gap: 16px; row-gap: 30px; }
+  .rl-foot__tagline { font-size: 22px; line-height: 32px; }
+  .rl-foot__legal { grid-column: 1 / -1; }
+  .rl-foot__copy { grid-column: 1 / -1; text-align: left; white-space: normal; }
+  .rl-foot__join input { padding: 0 20px; font-size: 14px; }
+  .rl-foot__start { padding-left: 20px; font-size: 13px; }
+}
+
+/* --- Ultra-narrow screens (< 280px, e.g. 240–260px embedded/legacy phones) --- */
+@media (max-width: 279px) {
+  .rl-app { gap: 8px; padding: 14px 12px 14px 16px; }
+  .rl-store { width: 26px; height: 26px; }
+  .rl-refer__share { gap: 6px; padding: 0 11px; font-size: 12px; }
+  .rl-refer__faces img { width: 28px; height: 28px; }
+  .rl-refer__faces img + img { margin-left: -9px; }
+  .rl-refer__cursor { display: none; }
+
+  .rl-exp__badge { top: 10px; left: 10px; width: 34px; height: 34px; }
+  .rl-exp__badge svg { width: 15px; height: 15px; }
+  .rl-exp__faces { top: 50px; left: 10px; padding: 4px 10px 4px 4px; }
+  .rl-exp__faces .rl-faces img { width: 28px; height: 28px; }
+  .rl-exp__faces .rl-faces img + img { margin-left: -8px; }
+  .rl-exp__plus { width: 20px; height: 20px; margin-left: -5px; }
+  .rl-exp__plus svg { width: 11px; height: 11px; }
+  .rl-exp__title { left: 12px; bottom: 52px; font-size: 30px; }
+  .rl-exp__text { left: 12px; bottom: 10px; max-width: 142px; font-size: 11px; line-height: 16px; }
+  .rl-exp__go { right: 10px; bottom: 10px; width: 38px; height: 38px; }
+  .rl-exp__go svg { width: 15px; height: 15px; }
+
+  .rl-gauge__dial { width: 92px; }
+  .rl-mini__face { width: 36px; height: 36px; }
+
+  .rl-plan { padding: 76px 12px 22px; }
+  .rl-plan__badge { left: 12px; }
+  .rl-plan__rec { right: 10px; max-width: 92px; font-size: 10px; line-height: 12px; }
+  .rl-plan__title { font-size: 32px; }
+  .rl-plan__price { gap: 6px; height: auto; min-height: 56px; padding: 8px 12px; flex-wrap: wrap; justify-content: center; }
+  .rl-plan__price b { font-size: 30px; }
+  .rl-plan__price span { font-size: 12px; }
+
+  .rl-foot { padding: 24px 14px 22px; column-gap: 12px; }
+}

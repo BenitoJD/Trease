@@ -32,8 +32,13 @@ with runtime-switched zero-downtime releases. Runbook: [deploy/README.md](./depl
 - **Scroll choreography** — opening hero animation, IntersectionObserver reveal-on-scroll,
   smooth in-page anchors, floating "Book Now" dock that hides at the footer, and full
   `prefers-reduced-motion` support.
-- **Responsive** — fluid 1440-unit scale above 1024px, tablet (768px+) and mobile (390px)
-  layouts tested, no horizontal overflow.
+- **Responsive across devices** — fluid 1440-unit scale on desktop, dedicated tablet
+  (768–1023px), phone and narrow-phone layouts, plus landscape-phone and short-tablet
+  adaptations, a capped landscape hero on tall/4K desktops and a centred max-width column on
+  ultra-wide screens. Verified from **240px to 3840px** viewports (Galaxy Fold 280, 320–430px
+  phones, 568×320/667×375/844×390 landscape, iPad portrait/landscape, 1024–1920 laptops, 2560
+  and 3440 ultrawide, 4K) with no horizontal overflow, no overlapping copy/controls and no
+  console errors.
 - **SEO & metadata** — title/description/OG/Twitter cards, canonical, `SportsClub` JSON-LD,
   `sitemap.xml`, `robots.txt`, SVG favicon (`app/icon.svg`).
 - **Extra routes** — `/privacy`, `/terms`, `/api/health` (JSON health check), custom 404 page.
@@ -222,6 +227,9 @@ GitHub main push
 
 - `npx tsc --noEmit` clean; `npm run build` clean (static home/privacy/terms/404 + dynamic API
   routes). Standalone output (`.next/standalone/server.js`) produced for the Docker image.
+- Responsive layout audit at 42 viewports (240→3840px) for document overflow and off-screen
+  elements, hero overlap checks at 46 viewports, and component collision measurements at
+  240/260/280/300/320/340/350/359/360/375/390/400px.
 - Automated browser checks at 1440px and 390px: intro slider, program tabs, gallery arrows and
   counter wrap, share button (Web Share / clipboard fallback / abort), dock show-hide, desktop
   search filter + navigation + empty state, mobile menu, mobile search, track arrows, Escape to

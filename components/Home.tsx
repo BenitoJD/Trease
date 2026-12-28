@@ -479,8 +479,10 @@ export function Home() {
           </div>
 
           <LaneCard variant="in" />
-          <LaneCard variant="below" />
         </section>
+
+        {/* On mobile & tablet the secondary lane card sits just below the hero (reference layout). */}
+        <LaneCard variant="below" />
 
         {/* ============================ INTRO ============================ */}
         <section className="rl-intro" id="club-intro" aria-label="Club introduction">
