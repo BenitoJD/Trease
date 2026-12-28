@@ -9,6 +9,10 @@ sections, sliders, tabs, carousels, share, floating dock, mobile menu, footer jo
 Trisea Club branding, shooting-specific copy and real air rifle / air pistol photography from
 the internet.
 
+**Production:** <https://trisea.club> — runs on the manageserver VPS (`45.196.196.10`) behind
+nginx + Let's Encrypt, deployed by GitHub Actions with blue/green zero-downtime releases.
+Runbook: [deploy/README.md](./deploy/README.md).
+
 ---
 
 ## What's included
@@ -32,7 +36,11 @@ the internet.
   layouts tested, no horizontal overflow.
 - **SEO & metadata** — title/description/OG/Twitter cards, canonical, `SportsClub` JSON-LD,
   `sitemap.xml`, `robots.txt`, SVG favicon (`app/icon.svg`).
-- **Extra routes** — `/privacy`, `/terms`, custom 404 page.
+- **Extra routes** — `/privacy`, `/terms`, `/api/health` (JSON health check), custom 404 page.
+- **Docker + zero-downtime delivery** — multi-stage `Dockerfile` (Next `standalone`, non-root
+  uid 1001, container healthcheck), nginx TLS reverse proxy, blue/green `deploy/deploy.sh`
+  (idle slot → health gate → validated upstream rewrite → nginx graceful reload → drain old),
+  and GitHub Actions pipelines for CI and production deploys to GHCR → VPS.
 - **Accessibility** — semantic landmarks, labelled controls, `aria-expanded`/`aria-live`
   states, keyboard Escape to close menu/search, focus-visible rings, alt text for photos.
 
@@ -43,7 +51,10 @@ the internet.
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 5.9 |
 | Styling | Hand-written CSS (`.rl-*` design system in `app/globals.css`), self-hosted Inter variable font |
 | Images | Local optimised JPEGs in `public/media/`, served through `next/image` |
-| Backend | Next.js route handler `app/api/join/route.ts` (Node runtime), JSON file store or webhook |
+| Backend | Next.js route handlers `app/api/join/route.ts` + `app/api/health/route.ts` (Node runtime), host-mounted JSON store or webhook |
+| Delivery | Multi-stage `Dockerfile` (`node:24-bookworm-slim` → `output: "standalone"`), image pushed to `ghcr.io/benitojd/trisea-club` by GitHub Actions |
+| Hosting | manageserver VPS (`vm443531336`, Ubuntu 24.04, 1 vCPU / 1 GB): nginx + Let's Encrypt, two Docker slots on `127.0.0.1:3101/3102` |
+| CI/CD | GitHub Actions: `ci.yml` (PR verify + smoke tests), `deploy.yml` (build/push image → SSH blue/green deploy → production checks) |
 | Tooling | `next dev`, `next build`, `next start`, `tsc --noEmit` — no UI/CDN dependencies |
 
 ## Getting started
@@ -71,6 +82,7 @@ app/
   page.tsx             Home page (server) + SportsClub JSON-LD
   globals.css          Fonts, minimal reset, complete .rl-* design system, search/legal styles
   api/join/route.ts    POST /api/join — validation, rate limit, lead persistence
+  api/health/route.ts  GET /api/health — container + zero-downtime deploy health gate
   privacy/page.tsx     Privacy Policy
   terms/page.tsx       Terms of Use
   not-found.tsx        404 page
@@ -96,6 +108,16 @@ public/
   media/               29 optimised photographs (see CREDITS.md)
   fonts/               Inter latin + latin-ext variable woff2 subsets
 data/                  Local leads store runtime directory (leads.json is gitignored)
+Dockerfile             Multi-stage production image (Next standalone, non-root, HEALTHCHECK)
+.dockerignore          Keeps node_modules/.next/.git/deploy docs out of the image build
+deploy/
+  deploy.sh            Blue/green zero-downtime deploy script (also installed at /opt/trisea/deploy.sh)
+  nginx/trisea.conf    Production TLS reverse-proxy vhost (trisea.club + www → apex)
+  nginx/bootstrap.conf HTTP-only vhost used once for the ACME challenge
+  README.md            Full production runbook: architecture, SSH, secrets, rollback, bootstrap
+.github/workflows/
+  ci.yml               PR/branch pipeline: typecheck + build + production-server smoke tests
+  deploy.yml           main pipeline: Docker build/push to GHCR → SSH deploy → verify production
 CREDITS.md             Per-file photo/font credits and licences
 ```
 
@@ -135,51 +157,71 @@ Copy `.env.example` to `.env.local` if you need either option:
   `429` after 6 requests per IP in 10 minutes, `500` storage failure.
 - Leads are stored in `data/leads.json` as `{ id, email, interest, source, createdAt }`
   (serialised writes, atomic rename) — only readable by club operators with server access.
-- On Vercel or other serverless platforms the local filesystem is read-only/ephemeral: set
+- In production the container mounts the host directory `/opt/trisea/data` at `/data`
+  (`DATA_DIR=/data`), so leads survive every blue/green swap and rollback.
+- On serverless platforms (e.g. Vercel) the local filesystem is read-only/ephemeral: set
   `TRISEA_LEADS_WEBHOOK` (Zapier/Make/Formspree/own endpoint) or swap `lib/leads.ts` for a
-  database/KV. On a VPS / Node host the JSON file persists as-is.
+  database/KV. On the VPS the JSON file persists as-is; you can also add
+  `TRISEA_LEADS_WEBHOOK` to `/opt/trisea/app.env` to forward leads elsewhere.
 
-## Deployment
+## Deployment (production)
 
-### Vercel (recommended)
+Production is the manageserver VPS (`45.196.196.10`) — DNS for `trisea.club` and
+`www.trisea.club` already points there. Full runbook: **[deploy/README.md](./deploy/README.md)**.
 
-1. Import the GitHub repo (`BenitoJD/Trease`) at <https://vercel.com/new> — framework preset
-   **Next.js** is detected automatically (`next build`, output handled by Vercel).
-2. Add `TRISEA_LEADS_WEBHOOK` in Project → Settings → Environment Variables if you want form
-   leads persisted on serverless.
-3. Deploy. CLI equivalent: `npx vercel link && npx vercel --prod`.
-
-### Connecting trisea.club
-
-At build time `trisea.club` resolved to a parked/lander page, so DNS still needs to be pointed
-at the deployment:
-
-1. In Vercel → Project → **Domains**, add `trisea.club` (apex) and `www.trisea.club`.
-2. At the domain registrar (or by using Vercel's nameservers):
-   - Apex `A` record → `76.76.21.21` (confirm the current value shown in Vercel's domain panel)
-   - `www` `CNAME` → `cname.vercel-dns.com`
-   - or switch nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com`
-3. Wait for DNS propagation — Vercel issues the TLS certificate automatically.
-
-### Other Node hosts
-
-```bash
-npm ci
-npm run build
-npm start          # or run behind nginx/pm2 on port 3000
+```
+GitHub main push
+   └─▶ Actions deploy.yml
+         ├─ build job: npm ci → tsc → docker buildx (Dockerfile, Next standalone)
+         │             push ghcr.io/benitojd/trisea-club:sha-<full-sha> + :latest
+         └─ deploy job: SSH → docker login ghcr.io (job token only) → deploy/deploy.sh <image>
+                ├─ pull image while current container keeps serving
+                ├─ start new image in idle slot (blue 127.0.0.1:3101 / green 127.0.0.1:3102)
+                ├─ wait for /api/health + home page 200 (60 s gate)
+                ├─ rewrite /etc/nginx/conf.d/trisea-upstream.conf → nginx -t → systemctl reload nginx
+                ├─ drain & remove old slot      (nginx reload is graceful: zero dropped requests)
+                └─ verify https://trisea.club, http→https and www→apex redirects
 ```
 
-Keep the `data/` directory writable (or set `DATA_DIR`) so the join form can store leads.
+- **Zero downtime:** the live container is never replaced in place. If pull/start/health fails,
+  the old slot keeps serving; if `nginx -t` fails the previous upstream is restored. `flock` +
+  Actions `concurrency` prevent overlapping deploys. Verified with continuous health checks
+  during a live redeploy.
+- **TLS:** Let's Encrypt certificate for `trisea.club` + `www.trisea.club` via certbot webroot;
+  `certbot.timer` renews automatically and reloads nginx via deploy hook. HTTP redirects to
+  `https://trisea.club`, `www` redirects to apex.
+- **HTTP/2, gzip, HSTS + security headers, immutable caching** for `/_next/static/*` configured
+  in `deploy/nginx/trisea.conf`; only ports 22/80/443 are open (ufw), app ports bind loopback.
+- **Leads:** `/opt/trisea/data/leads.json` on the host, bind-mounted at `/data` in whichever
+  container is active (uid 1001 writable).
+- **Image:** `ghcr.io/benitojd/trisea-club` (tags `:latest` and `:sha-<40-char-sha>`), built by
+  Actions; base `node:24-bookworm-slim`, runs `node server.js` as non-root user, has a Docker
+  `HEALTHCHECK` on `/api/health`.
+- **Rollback:** re-deploy the previous immutable image tag through `deploy/deploy.sh` (or
+  re-run `deploy.yml` on the last good commit); because the swap is blue/green, rollback is
+  also zero-downtime.
+- **SSH:** dedicated ed25519 key `~/.ssh/trisea_deploy` installed on the VPS for
+  `ssh trisea` / `ssh trisea-prod`, same key stored as repo secret `SSH_PRIVATE_KEY`; host key
+  pinned in `SSH_KNOWN_HOSTS`. Repo secrets: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`,
+  `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PORT`.
+- **Vercel alternative:** the same repo also builds and runs on Vercel/any Node host
+  (`npm run build && npm start`); set `TRISEA_LEADS_WEBHOOK` there because the filesystem is
+  ephemeral. Production for trisea.club is the VPS.
 
 ## Quality checks performed
 
-- `npx tsc --noEmit` clean; `npm run build` clean (static home/privacy/terms/404 + dynamic API route).
+- `npx tsc --noEmit` clean; `npm run build` clean (static home/privacy/terms/404 + dynamic API
+  routes). Standalone output (`.next/standalone/server.js`) produced for the Docker image.
 - Automated browser checks at 1440px and 390px: intro slider, program tabs, gallery arrows and
   counter wrap, share button (Web Share / clipboard fallback / abort), dock show-hide, desktop
   search filter + navigation + empty state, mobile menu, mobile search, track arrows, Escape to
   close, plan → interest → form submit success, invalid email blocked, all reveal elements
   observed, `/privacy`, `/terms`, 404, `sitemap.xml`, `robots.txt`.
-- API checks: valid lead stored, invalid email `400`, honeypot returns `200` without storing.
+- API checks: valid lead stored, invalid email `400`, honeypot returns `200` without storing,
+  `/api/health` returns `{ ok: true }`.
+- Live production checks on `https://trisea.club`: TLS redirects (HTTP→HTTPS, www→apex),
+  security headers, SSR page + images/fonts, join form saving to `/opt/trisea/data/leads.json`,
+  and a zero-downtime blue/green redeploy with continuous request monitoring.
 - Visual screenshots compared against the Rallyo reference at desktop, tablet and mobile.
 
 ## Image credits & licences
