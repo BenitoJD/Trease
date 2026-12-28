@@ -1,22 +1,34 @@
+# Dependencies
+/node_modules
+
+# Next.js build output
+/.next
+/out
+/build
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Local leads store (runtime data)
+/data/*.json
+/data/*.tmp
+
 # macOS
 .DS_Store
 
-# Environment / secrets
-.env
-.env.*
-*.local
-
-# Dependencies / build output
-node_modules/
-dist/
-build/
-out/
-target/
-
-# Logs
+# Logs / debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 *.log
 
-# IDE / editor
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Editor
 .vscode/
 .idea/
 *.swp
