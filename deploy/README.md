@@ -66,6 +66,39 @@ leads survive every deploy and rollback.
 | `/etc/letsencrypt/live/trisea.club/` | Let's Encrypt certificate (auto-renewed by `certbot.timer`) |
 | `/var/www/certbot` | ACME webroot |
 
+## DNS & email (GoDaddy)
+
+`trisea.club` is registered at GoDaddy and uses its nameservers `ns21.domaincontrol.com` /
+`ns22.domaincontrol.com`.
+
+### Website records (required)
+
+| Type | Name | Value | TTL | Purpose |
+| --- | --- | --- | --- | --- |
+| A | `@` | `45.196.196.10` | 600 s | Apex → nginx on the VPS |
+| CNAME | `www` | `trisea.club` | 1 hour | `www` → apex; nginx redirects `www` → `https://trisea.club` |
+
+Keep the GoDaddy NS records as they are. No AAAA record is set, so IPv4 is used (IPv6-only
+networks reach it via NAT64/DNS64).
+
+### Email records (GoDaddy Email & Office — verified live; keep all of them)
+
+| Type | Name | Value | Purpose |
+| --- | --- | --- | --- |
+| MX | `@` | `smtp.secureserver.net` (priority 0), `mailstore1.secureserver.net` (priority 10) | Routes inbound mail for `deju@trisea.club` to GoDaddy |
+| TXT | `@` | `v=spf1 include:secureserver.net -all` | SPF (only GoDaddy servers may send as the domain) |
+| TXT | `_dmarc` | `v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;` | DMARC quarantine policy |
+| CNAME | `email` | `email.secureserver.net` | GoDaddy webmail hostname |
+| CNAME | `secureserver1._domainkey` | `s1.dkim.trisea_club.473.onsecureserver.net` | DKIM selector 1 (target publishes the DKIM key) |
+| CNAME | `secureserver2._domainkey` | `s2.dkim.trisea_club.473.onsecureserver.net` | DKIM selector 2 |
+| CNAME | `_domainconnect` | `_domainconnect.gd.domaincontrol.com` | GoDaddy Domain Connect |
+
+The website itself only needs the **A @** and **CNAME www** records. All other records are for
+GoDaddy email/domain services — do not delete them or mail for `deju@trisea.club` stops
+routing. DNS routes mail to GoDaddy; the actual mailbox / forwarding for `deju@trisea.club`
+must exist in the GoDaddy Email & Office panel. Contact details `deju@trisea.club` /
+WhatsApp `+91 94881 70103` are configured in `lib/content.ts`.
+
 ## SSH access
 
 Local operator access is configured in `~/.ssh/config` (`Host trisea trisea-prod`):
