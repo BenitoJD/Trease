@@ -38,7 +38,8 @@ Every deployment runs `deploy/deploy.sh` (also installed at
    in-flight requests finish on the old container.
 6. After a 5 s drain window, set the old slot `MAINT`, stop + remove the old
    container, record the new `active_color`.
-7. Prune images unused for 14 days.
+7. Keep the deployed image + previous image (rollback), remove older app tags
+   and dangling layers.
 
 **No nginx reload, no HAProxy restart, no published-port change, no moment
 without a healthy backend.** Before step 4 any failure (pull, run, health gate,
@@ -228,7 +229,9 @@ nginx reload deploy hook; verify with `certbot renew --dry-run` on the server.
   immutable` (content-hashed by Next); Next's image optimizer responses are
   passed through with Next's cache headers.
 - `:latest` and `:sha-<40-char-sha>` tags are pushed for every main commit —
-  Actions always deploys the immutable SHA tag.
+  Actions always deploys the immutable SHA tag. On the VPS the current and
+  previous app images are kept for rollback; older tags/dangling layers are pruned
+  after each deploy.
 - Zero-downtime drill: run a continuous HTTP monitor against `https://trisea.club`
   & `/api/health`, trigger `workflow_dispatch` on `deploy.yml`, confirm the active
   slot flips (blue ↔ green) and the monitor records 0 failed requests.

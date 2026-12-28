@@ -159,7 +159,10 @@ fi
 log "HAProxy reports ${TARGET} UP"
 
 # Switch new connections to the new slot and gracefully drain the old one.
+# Remember the old image ref so we can keep it for instant rollback.
+OLD_IMAGE_REF=""
 if [ -n "$OLD_PORT" ] && [ "$ACTIVE" != "none" ] && [ "$ACTIVE" != "$TARGET" ]; then
+  OLD_IMAGE_REF="$(docker inspect -f '{{.Config.Image}}' "trisea-${ACTIVE}" 2>/dev/null || true)"
   log "draining old slot ${ACTIVE} in HAProxy (new connections now go to ${TARGET})"
   haproxy_cmd "set server ${BACKEND}/${ACTIVE} state drain"
   sleep "$DRAIN_SECONDS"
@@ -180,8 +183,20 @@ fi
 
 echo "$TARGET" > "$ACTIVE_FILE"
 
-# Best-effort cleanup of images unused for 14 days (the just-deployed one is in use).
-docker image prune -af --filter "until=336h" >/dev/null 2>&1 || true
+# Keep only the deployed image, the previous image (for rollback) and :latest.
+REPO="${IMAGE_REF%:*}"
+if [ -n "$REPO" ] && [ "$REPO" != "$IMAGE_REF" ]; then
+  while IFS= read -r ref; do
+    [ -n "$ref" ] || continue
+    case "$ref" in
+      "$IMAGE_REF"|"$OLD_IMAGE_REF"|"${REPO}:latest") continue ;;
+      *":<none>"|"<none>:<none>") continue ;;
+    esac
+    docker rmi "$ref" >/dev/null 2>&1 || true
+  done < <(docker images --format '{{.Repository}}:{{.Tag}}' "$REPO" | sort -u)
+fi
+# Dangling layers only (tagged images kept above are left alone).
+docker image prune -f >/dev/null 2>&1 || true
 
 log "deployment complete — active=${TARGET} port=${NEW_PORT} image=${IMAGE_REF}"
 curl -fsS --max-time 3 "http://127.0.0.1:${NEW_PORT}/api/health" || true
