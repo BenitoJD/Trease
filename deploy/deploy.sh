@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trisea Club — zero-downtime blue/green deploy (runs on the production VPS).
+# Trisea Club: zero-downtime blue/green deploy (runs on the production VPS).
 #
 # Traffic path: client -> nginx (TLS, :443) -> HAProxy (127.0.0.1:3100)
 #               -> active slot (blue 127.0.0.1:3101 | green 127.0.0.1:3102)
@@ -128,7 +128,7 @@ for ((i = 1; i <= HEALTH_TIMEOUT; i++)); do
 done
 
 if [ "$READY" != "1" ]; then
-  log "new container did not become healthy — keeping ${ACTIVE} live"
+  log "new container did not become healthy, keeping ${ACTIVE} live"
   docker logs --tail 80 "trisea-${TARGET}" >&2 || true
   cleanup_new
   die "deployment aborted; old version ${ACTIVE} was not touched"
@@ -151,7 +151,7 @@ for ((i = 1; i <= 20; i++)); do
 done
 
 if [ "$UP" != "1" ]; then
-  log "HAProxy did not mark ${TARGET} UP (last status: ${STATUS:-unknown}) — keeping ${ACTIVE} live"
+  log "HAProxy did not mark ${TARGET} UP (last status: ${STATUS:-unknown}), keeping ${ACTIVE} live"
   docker logs --tail 80 "trisea-${TARGET}" >&2 || true
   cleanup_new
   die "deployment aborted; old version ${ACTIVE} was not touched"
@@ -169,7 +169,7 @@ if [ -n "$OLD_PORT" ] && [ "$ACTIVE" != "none" ] && [ "$ACTIVE" != "$TARGET" ]; 
 
   # Belt & braces: verify the new slot is still healthy before removing the old container.
   if ! curl -fsS --max-time 3 "http://127.0.0.1:${NEW_PORT}/api/health" >/dev/null 2>&1; then
-    log "new slot became unhealthy during drain — re-enabling ${ACTIVE}"
+    log "new slot became unhealthy during drain, re-enabling ${ACTIVE}"
     haproxy_cmd "set server ${BACKEND}/${ACTIVE} state ready"
     cleanup_new
     die "deployment aborted during drain; restored ${ACTIVE}"
@@ -198,6 +198,6 @@ fi
 # Dangling layers only (tagged images kept above are left alone).
 docker image prune -f >/dev/null 2>&1 || true
 
-log "deployment complete — active=${TARGET} port=${NEW_PORT} image=${IMAGE_REF}"
+log "deployment complete: active=${TARGET} port=${NEW_PORT} image=${IMAGE_REF}"
 curl -fsS --max-time 3 "http://127.0.0.1:${NEW_PORT}/api/health" || true
 echo

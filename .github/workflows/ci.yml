@@ -54,8 +54,12 @@ jobs:
 
           curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'
           curl -fsS http://127.0.0.1:3000/ | grep -q "Trisea Club"
+          curl -fsS http://127.0.0.1:3000/blog | grep -q "Quiet guides for"
+          curl -fsS http://127.0.0.1:3000/blog/choose-between-10m-air-rifle-and-air-pistol | grep -q "Quick answer"
+          curl -fsS http://127.0.0.1:3000/blog/rss.xml | grep -q "<rss"
           curl -fsS http://127.0.0.1:3000/robots.txt | grep -q "Sitemap: https://trisea.club/sitemap.xml"
           curl -fsS http://127.0.0.1:3000/sitemap.xml | grep -q "https://trisea.club/privacy"
+          curl -fsS http://127.0.0.1:3000/sitemap.xml | grep -q "https://trisea.club/blog/choose-between-10m-air-rifle-and-air-pistol"
 
           INVALID_CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/api/join -H 'content-type: application/json' -d '{"email":"not-an-email"}')"
           test "$INVALID_CODE" = "400"

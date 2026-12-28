@@ -40,7 +40,7 @@ export default function TermsPage() {
 
       <h2>Acceptable use</h2>
       <p>
-        You agree not to misuse this website — including attempting to disrupt it, gain
+        You agree not to misuse this website, including attempting to disrupt it, gain
         unauthorised access, or submit false or misleading information through our forms.
       </p>
 

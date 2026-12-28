@@ -1,0 +1,205 @@
+name: Journal blog agent
+
+on:
+  schedule:
+    # 00:17 UTC = 05:47 IST (morning slot)
+    - cron: "17 0 * * *"
+    # 12:17 UTC = 17:47 IST (evening slot)
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Time slot for the post"
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+        default: auto
+      force:
+        description: "Create a post even if this slot already ran"
+        type: boolean
+        default: false
+      draft:
+        description: "Save as a draft instead of publishing"
+        type: boolean
+        default: false
+      mock:
+        description: "Use the local mock writer and mock images (pipeline test)"
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [blog-agent]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: journal-blog-agent
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Research, write and publish a journal guide
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck and test
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Run blog agent
+        id: agent
+        env:
+          BLOG_AGENT_LLM_API_KEY: ${{ secrets.BLOG_AGENT_LLM_API_KEY }}
+          BLOG_AGENT_PROVIDER: ${{ vars.BLOG_AGENT_PROVIDER }}
+          BLOG_AGENT_LLM_MODEL: ${{ vars.BLOG_AGENT_LLM_MODEL }}
+          BLOG_AGENT_LLM_BASE_URL: ${{ vars.BLOG_AGENT_LLM_BASE_URL }}
+          BLOG_AGENT_IMAGE_PROVIDERS: ${{ vars.BLOG_AGENT_IMAGE_PROVIDERS }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          INPUT_SLOT: ${{ github.event.client_payload.slot || inputs.slot || '' }}
+          INPUT_FORCE: ${{ github.event.client_payload.force || inputs.force || 'false' }}
+          INPUT_DRAFT: ${{ github.event.client_payload.draft || inputs.draft || 'false' }}
+          INPUT_MOCK: ${{ github.event.client_payload.mock || inputs.mock || 'false' }}
+        run: |
+          set -euo pipefail
+          lower() { printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]'; }
+          SLOT="$(lower "${INPUT_SLOT:-}")"
+          if [ "$SLOT" = "auto" ]; then SLOT=""; fi
+          if [ -z "$SLOT" ]; then
+            case "${{ github.event.schedule }}" in
+              "17 0 * * *") SLOT="morning" ;;
+              "17 12 * * *") SLOT="evening" ;;
+            esac
+          fi
+          FORCE="$(lower "${INPUT_FORCE:-false}")"; [ "$FORCE" = "true" ] || FORCE="false"
+          DRAFT="$(lower "${INPUT_DRAFT:-false}")"; [ "$DRAFT" = "true" ] || DRAFT="false"
+          MOCK="$(lower "${INPUT_MOCK:-false}")"; [ "$MOCK" = "true" ] || MOCK="false"
+
+          if [ "$MOCK" != "true" ] && [ -z "${BLOG_AGENT_LLM_API_KEY:-}" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              echo "::notice::BLOG_AGENT_LLM_API_KEY is not configured; skipping this scheduled blog agent run."
+              {
+                echo "created=false"
+                echo "skip_reason=missing-llm-key"
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::BLOG_AGENT_LLM_API_KEY is not set. Add it under Settings > Secrets and variables > Actions, or run a manual test with mock enabled."
+            exit 1
+          fi
+
+          ARGS=(--json)
+          if [ -n "$SLOT" ]; then ARGS+=(--slot "$SLOT"); fi
+          if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
+          if [ "$DRAFT" = "true" ]; then ARGS+=(--draft); fi
+          if [ "$MOCK" = "true" ]; then ARGS+=(--mock); fi
+
+          echo "Running: npm run blog:agent -- ${ARGS[*]}"
+          set +e
+          OUTPUT="$(npm run --silent blog:agent -- "${ARGS[@]}" 2>&1)"
+          CODE=$?
+          set -e
+          printf '%s\n' "$OUTPUT"
+          if [ "$CODE" -ne 0 ]; then
+            exit "$CODE"
+          fi
+          printf '%s\n' "$OUTPUT" > /tmp/blog-result.json
+          node - >> "$GITHUB_OUTPUT" <<'NODE'
+          const fs = require("fs");
+          const text = fs.readFileSync("/tmp/blog-result.json", "utf8").trim();
+          const raw = text.split(/\r?\n/).filter(Boolean).pop();
+          const result = JSON.parse(raw);
+          const out = (key, value) => console.log(`${key}=${String(value ?? "").replace(/[\r\n]+/g, " ")}`);
+          out("created", result.status === "created");
+          out("skip_reason", result.status === "skipped" ? result.reason : "");
+          out("title", result.title || "");
+          out("slug", result.slug || "");
+          out("slot", result.slot || "");
+          out("slot_key", result.slotKey || "");
+          out("published", result.published === true);
+          out("summary", result.summary || "");
+          out("topic", result.topic || "");
+          out("url", result.url || "");
+          NODE
+
+      - name: Write run summary
+        if: always() && steps.agent.outputs.created != ''
+        env:
+          AGENT_OUTCOME: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          if [ ! -f /tmp/blog-result.json ]; then
+            exit 0
+          fi
+          node - <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require("fs");
+          const text = fs.readFileSync("/tmp/blog-result.json", "utf8").trim();
+          const result = JSON.parse(text.split(/\r?\n/).filter(Boolean).pop());
+          const clean = (value) => String(value ?? "").replace(/[`|<>]/g, "");
+          if (result.status === "created") {
+            console.log("## Trisea Journal agent result");
+            console.log("");
+            console.log(`- **Status:** ${result.published ? "Published" : "Draft saved"}`);
+            console.log(`- **Title:** ${clean(result.title)}`);
+            console.log(`- **Slug:** \`${clean(result.slug)}\``);
+            console.log(`- **Slot:** \`${clean(result.slotKey)}\``);
+            console.log(`- **Model:** \`${clean(result.provider)}/${clean(result.model)}\`${result.mock ? " (mock)" : ""}`);
+            console.log(`- **Images:** ${result.images}`);
+            console.log(`- **Sources:** ${result.sources}`);
+            console.log(`- **Topic:** ${clean(result.topic)}`);
+          } else {
+            console.log("## Trisea Journal agent skipped");
+            console.log("");
+            console.log(`Reason: \`${clean(result.reason)}\``);
+          }
+          NODE
+          if [ "${{ steps.agent.outputs.skip_reason }}" = "missing-llm-key" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOG_AGENT_LLM_API_KEY is not configured. Add the repository secret to enable live scheduled posts." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit generated post
+        id: commit
+        if: ${{ steps.agent.outputs.created == 'true' }}
+        run: |
+          set -euo pipefail
+          SUBJECT="$(node -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync("/tmp/blog-result.json","utf8").trim().split(/\r?\n/).filter(Boolean).pop());const verb=r.published?"publish":"draft";const title=String(r.title||r.slug||"post").replace(/[\r\n"`]+/g," ").trim().slice(0,72);console.log(`content(blog): ${verb} "${title}"`);')"
+          git config user.name "trisea-blog-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/blog public/blog
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "$SUBJECT"
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "Committed and pushed: $SUBJECT"
+
+      - name: Trigger production deploy
+        if: ${{ steps.commit.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run deploy.yml --ref main
+          echo "Requested a production deploy for the new journal post."

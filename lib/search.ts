@@ -10,6 +10,14 @@ export type SearchItem = {
 
 const quickLinks: SearchItem[] = [
   {
+    title: "Trisea Journal",
+    category: "Blog",
+    description: "10m air rifle and air pistol guides for shooters and parents",
+    href: "/blog",
+    keywords:
+      "blog journal guides articles advice training gear competition juniors parents air rifle air pistol",
+  },
+  {
     title: "About Trisea Club",
     category: "About",
     description: "Who we are and why we shoot",
@@ -57,7 +65,7 @@ export const searchIndex: SearchItem[] = [
     keywords: `${program.tab} ${program.text} ${program.ctaLabel}`,
   })),
   ...facilities.cards.map((card) => ({
-    title: `${card.tag} — ${card.title}`,
+    title: `${card.tag} · ${card.title}`,
     category: "Facilities",
     description: `${card.kicker} · ${card.tag}`,
     href: "#facilities",

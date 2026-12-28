@@ -2,22 +2,28 @@
   "name": "trisea-club",
   "version": "1.0.0",
   "private": true,
-  "description": "Trisea Club — 10m air rifle and 10m air pistol shooting club website (Next.js monolithic app)",
+  "description": "Trisea Club: 10m air rifle and 10m air pistol shooting club website (Next.js monolithic app)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "blog:seed": "tsx scripts/seed-blog.ts",
+    "blog:agent": "tsx scripts/blog-agent.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.0"
   }
 }

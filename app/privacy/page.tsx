@@ -19,15 +19,15 @@ export default function PrivacyPage() {
       <h2>Information we collect</h2>
       <ul>
         <li>
-          <strong>Email address</strong> — when you submit the “Join us” form, so we can reply to
+          <strong>Email address</strong>: when you submit the “Join us” form, so we can reply to
           your enquiry about membership, courses or lane bookings.
         </li>
         <li>
-          <strong>Membership interest</strong> — if you select a membership plan before joining,
+          <strong>Membership interest</strong>: if you select a membership plan before joining,
           so we know which plan you are asking about.
         </li>
         <li>
-          <strong>Basic technical data</strong> — our hosting provider may process standard
+          <strong>Basic technical data</strong>: our hosting provider may process standard
           request logs (such as IP address, browser type and time of request) to keep the site
           secure and available.
         </li>

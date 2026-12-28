@@ -125,6 +125,10 @@ jobs:
           test "$READY" = "1"
 
           curl -fsS --max-time 15 https://trisea.club/ | grep -q "Trisea Club"
+          curl -fsS --max-time 15 https://trisea.club/blog | grep -q "Quiet guides for"
+          curl -fsS --max-time 15 https://trisea.club/blog/choose-between-10m-air-rifle-and-air-pistol | grep -q "Quick answer"
+          curl -fsS --max-time 15 https://trisea.club/blog/rss.xml | grep -q "<rss"
+          curl -fsS --max-time 15 https://trisea.club/sitemap.xml | grep -q "https://trisea.club/blog/choose-between-10m-air-rifle-and-air-pistol"
           test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' https://trisea.club/)" = "200"
           test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' https://www.trisea.club/)" = "301"
           test "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' http://trisea.club/)" = "301"

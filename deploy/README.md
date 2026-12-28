@@ -1,4 +1,4 @@
-# Trisea Club — production deployment runbook
+# Trisea Club: production deployment runbook
 
 Production runs on the **manageserver VPS** (`vm443531336.manageserver.in`,
 `45.196.196.10`, Ubuntu 24.04, 1 vCPU / 1 GB RAM):
@@ -57,9 +57,9 @@ leads survive every deploy and rollback.
 | Path | Purpose |
 | --- | --- |
 | `/opt/trisea/deploy.sh` | Zero-downtime blue/green script (source of truth: `deploy/deploy.sh`) |
-| `/opt/trisea/active_color` | `blue` or `green` — the slot currently serving traffic |
+| `/opt/trisea/active_color` | `blue` or `green`: the slot currently serving traffic |
 | `/opt/trisea/data/leads.json` | Persisted join-form leads (uid 1001, gitignored) |
-| `/opt/trisea/app.env` | Optional runtime env (`TRISEA_LEADS_WEBHOOK=...`), chmod 600 |
+| `/opt/trisea/app.env` | Optional runtime env (`TRISEA_LEADS_WEBHOOK`, `BLOG_AGENT_TRIGGER_TOKEN`, `GITHUB_BLOG_DISPATCH_TOKEN`, `GITHUB_BLOG_REPO`), chmod 600 |
 | `/etc/nginx/sites-available/trisea.conf` | TLS reverse proxy (source: `deploy/nginx/trisea.conf`) |
 | `/etc/haproxy/haproxy.cfg` | Loopback blue/green proxy + admin socket (source: `deploy/haproxy/haproxy.cfg`) |
 | `/run/haproxy/admin.sock` | HAProxy Runtime API socket used by `deploy.sh` |
@@ -81,7 +81,7 @@ leads survive every deploy and rollback.
 Keep the GoDaddy NS records as they are. No AAAA record is set, so IPv4 is used (IPv6-only
 networks reach it via NAT64/DNS64).
 
-### Email records (GoDaddy Email & Office — verified live; keep all of them)
+### Email records (GoDaddy Email & Office, verified live; keep all of them)
 
 | Type | Name | Value | Purpose |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ networks reach it via NAT64/DNS64).
 | CNAME | `_domainconnect` | `_domainconnect.gd.domaincontrol.com` | GoDaddy Domain Connect |
 
 The website itself only needs the **A @** and **CNAME www** records. All other records are for
-GoDaddy email/domain services — do not delete them or mail for `deju@trisea.club` stops
+GoDaddy email/domain services. Do not delete them or mail for `deju@trisea.club` stops
 routing. DNS routes mail to GoDaddy; the actual mailbox / forwarding for `deju@trisea.club`
 must exist in the GoDaddy Email & Office panel. Contact details `deju@trisea.club` /
 WhatsApp `+91 94881 70103` are configured in `lib/content.ts`.
@@ -132,6 +132,7 @@ Workflows live in `.github/workflows/`:
 | --- | --- | --- |
 | `ci.yml` | PRs, pushes to non-`main` branches, manual | `npm ci` → `tsc --noEmit` → `next build` → boot production server → smoke-test `/api/health`, `/`, `robots.txt`, `sitemap.xml`, `/api/join` (valid + invalid) |
 | `deploy.yml` | Push to `main`, manual (`workflow_dispatch`) | **build job:** typecheck → Docker Buildx → push `ghcr.io/benitojd/trisea-club:sha-<full-sha>` + `:latest` (GHA layer cache). **deploy job:** install SSH key/host key → pass the job's short-lived `GITHUB_TOKEN` to the VPS to `docker login ghcr.io` for the deploy only → stream `deploy/deploy.sh <image>` over SSH (blue/green HAProxy switch) → verify `https://trisea.club` health, homepage, HTTP→HTTPS and www redirects |
+| `blog-agent.yml` | Schedule (00:17 and 12:17 UTC), manual (`workflow_dispatch`), `repository_dispatch` (`blog-agent`) | Runs `npm run typecheck`, `npm test` and the Journal editorial agent; if a post is created, commits `content/blog` and `public/blog` to `main` as `trisea-blog-agent`, then requests `deploy.yml` for `main`. Scheduled runs skip cleanly until `BLOG_AGENT_LLM_API_KEY` is configured. See the root README for agent secrets, variables and HTTP trigger setup |
 
 `deploy.yml` uses `concurrency: production-deploy` (no cancel-in-progress), so
 two pushes queue instead of racing. `deploy.sh` also holds a `flock`, making
@@ -156,6 +157,21 @@ gh secret set DEPLOY_HOST --repo BenitoJD/Trease --body '45.196.196.10'
 gh secret set DEPLOY_USER --repo BenitoJD/Trease --body 'root'
 gh secret set DEPLOY_PORT --repo BenitoJD/Trease --body '22'
 ```
+
+Optional Journal agent configuration (not required for normal deploys):
+
+```bash
+gh secret set BLOG_AGENT_LLM_API_KEY --repo BenitoJD/Trease   # enables live scheduled/agent posts
+gh secret set PEXELS_API_KEY --repo BenitoJD/Trease           # optional extra image source
+gh variable set BLOG_AGENT_PROVIDER --repo BenitoJD/Trease --body 'command-code'
+gh workflow run blog-agent.yml --repo BenitoJD/Trease --ref main -f slot=morning -f force=true
+```
+
+The production container copies `content/blog` and `public/blog` from the image; the blog agent
+workflow commits new guides and then dispatches `deploy.yml`, so they go live through the same
+blue/green swap. `POST /api/blog/agent` is an optional token-protected trigger configured in
+`/opt/trisea/app.env` (`BLOG_AGENT_TRIGGER_TOKEN`, `GITHUB_BLOG_DISPATCH_TOKEN`,
+`GITHUB_BLOG_REPO`).
 
 ## Manual deploys & operations
 
@@ -185,7 +201,7 @@ ssh trisea 'cat /opt/trisea/data/leads.json'
 ### Rollback
 
 Every main commit pushes an immutable `:sha-<full-40-char-sha>` image (plus
-`:latest`). To roll back, deploy the last good image tag — it's another
+`:latest`). To roll back, deploy the last good image tag. It's another
 zero-downtime blue/green swap:
 
 ```bash
@@ -261,7 +277,7 @@ nginx reload deploy hook; verify with `certbot renew --dry-run` on the server.
 - Static assets (`/_next/static/*`) get `Cache-Control: public, max-age=31536000,
   immutable` (content-hashed by Next); Next's image optimizer responses are
   passed through with Next's cache headers.
-- `:latest` and `:sha-<40-char-sha>` tags are pushed for every main commit —
+- `:latest` and `:sha-<40-char-sha>` tags are pushed for every main commit.
   Actions always deploys the immutable SHA tag. On the VPS the current and
   previous app images are kept for rollback; older tags/dangling layers are pruned
   after each deploy.

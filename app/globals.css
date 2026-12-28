@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Trisea Club — global styles
+   Trisea Club global styles
    Fonts: Inter (self-hosted variable font, SIL Open Font License 1.1)
    The .rl-* design system mirrors the Rallyo layout: mobile-first, with
    breakpoints at 400px, 768px and 1024px and a fluid 1440-unit scale (--u).
@@ -786,11 +786,11 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 }
 
 /* ==========================================================================
-   Responsive refinements — every viewport from Galaxy Fold (280px) to 4K
+   Responsive refinements for every viewport from Galaxy Fold (280px) to 4K
    ========================================================================== */
 
 /* --- Phones & small tablets: keep the two aim cards equal width even when the
-       gauge's min-content is wider than its column (280–360px devices). --- */
+       gauge's min-content is wider than its column (280-360px devices). --- */
 @media (max-width: 767px) {
   .rl-aim__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rl-gauge { min-width: 0; }
@@ -819,7 +819,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-store { width: 28px; height: 28px; }
 }
 
-/* --- Short landscape tablets (768–1023px wide, e.g. iPad Mini landscape / 844×390) --- */
+/* --- Short landscape tablets (768-1023px wide, e.g. iPad Mini landscape / 844×390) --- */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (max-height: 560px) {
   .rl-hero { height: max(540px, calc(100svh - 28px)); }
   .rl-notch { width: 200px; height: 50px; }
@@ -848,7 +848,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-store { width: 28px; height: 28px; }
   .rl-store svg { width: 12px; height: 12px; }
 
-  /* Programs — refer box: keep the share button on one line next to faces */
+  /* Programs: refer box, keep the share button on one line next to faces */
   .rl-refer { padding: 22px 18px 24px; column-gap: 8px; }
   .rl-refer__title { margin-bottom: 12px; font-size: 20px; }
   .rl-refer__share { gap: 7px; height: 38px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
@@ -903,7 +903,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-foot__start { padding-left: 20px; font-size: 13px; }
 }
 
-/* --- Ultra-narrow screens (< 280px, e.g. 240–260px embedded/legacy phones) --- */
+/* --- Ultra-narrow screens (< 280px, e.g. 240-260px embedded/legacy phones) --- */
 @media (max-width: 279px) {
   .rl-app { gap: 8px; padding: 14px 12px 14px 16px; }
   .rl-store { width: 26px; height: 26px; }
@@ -939,7 +939,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 }
 
 /* ==========================================================================
-   Contact details — footer join card & legal pages
+   Contact details: footer join card & legal pages
    ========================================================================== */
 .rl-foot__contact {
   display: grid;

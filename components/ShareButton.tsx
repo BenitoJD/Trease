@@ -21,7 +21,7 @@ export function ShareButton() {
         await navigator.share({ title: site.name, url });
         return;
       } catch (error) {
-        // The visitor dismissed the native share sheet — don't copy anything.
+        // The visitor dismissed the native share sheet, so do not copy anything.
         if (error instanceof DOMException && error.name === "AbortError") return;
         // Otherwise fall through to the clipboard fallback below.
       }

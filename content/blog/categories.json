@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "beginners",
+    "name": "Beginners",
+    "description": "Start your 10m air rifle and air pistol journey with calm, practical guidance from Trisea coaches.",
+    "accent": "#506338"
+  },
+  {
+    "slug": "training",
+    "name": "Training",
+    "description": "Practice routines, stance, hold, breathing and trigger control for steady progress at the range.",
+    "accent": "#c8693a"
+  },
+  {
+    "slug": "gear",
+    "name": "Gear & Equipment",
+    "description": "Pellets, sights, targets, clothing and range essentials explained without the sales jargon.",
+    "accent": "#384447"
+  },
+  {
+    "slug": "competition",
+    "name": "Competition",
+    "description": "Match-day preparation, range etiquette and what to expect at your first shooting competition.",
+    "accent": "#172317"
+  },
+  {
+    "slug": "juniors",
+    "name": "Juniors & Parents",
+    "description": "Safe, encouraging guidance for young shooters and the parents who support their journey.",
+    "accent": "#828b74"
+  }
+]

@@ -23,7 +23,7 @@ const jsonLd = {
   makesOffer: plans.list.map((plan) => ({
     "@type": "Offer",
     name: plan.name,
-    description: `${plan.sub} — ${plan.price} ${plan.period}`,
+    description: `${plan.sub}, ${plan.price} ${plan.period}`,
     priceCurrency: "INR",
     price: plan.price.replace(/[^0-9.]/g, ""),
   })),

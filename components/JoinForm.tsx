@@ -97,7 +97,7 @@ export function JoinForm({ interest }: { interest?: string }) {
       ) : null}
       {status === "success" ? (
         <p className="rl-foot__msg" role="status">
-          Thanks! You’re on the list — we’ll be in touch soon.
+          Thanks! You’re on the list. We’ll be in touch soon.
         </p>
       ) : null}
 

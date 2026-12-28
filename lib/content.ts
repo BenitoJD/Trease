@@ -7,7 +7,7 @@ export const site = {
   phoneDisplay: "+91 94881 70103",
   phoneE164: "+919488170103",
   whatsappUrl: "https://wa.me/919488170103",
-  title: "Trisea Club — 10m Air Rifle & Air Pistol Shooting Club",
+  title: "Trisea Club | 10m Air Rifle & Air Pistol Shooting Club",
   description:
     "Trisea Club is a 10m air rifle and 10m air pistol shooting club. Book a lane, join a course or choose a membership and train with expert coaches.",
 } as const;
@@ -19,6 +19,7 @@ export const navLinks: NavLink[] = [
   { label: "Offer", href: "#offer" },
   { label: "Facilities", href: "#facilities" },
   { label: "Membership", href: "#membership" },
+  { label: "Blog", href: "/blog" },
 ];
 
 export const hero = {
@@ -272,7 +273,7 @@ export const plans = {
       id: "junior",
       name: "Junior Club Membership",
       badge: "Popular",
-      expiry: "Ages 10–20",
+      expiry: "Ages 10-20",
       recommenders: ["/media/avatar-5.jpg", "/media/avatar-2.jpg"],
       recommendedBy: "Recommended by our coaches",
       titleLine1: "Junior Club",
@@ -347,6 +348,7 @@ export const footer = {
       { label: "Our Mission", href: "#about-us" },
       { label: "Vision", href: "#about-us" },
       { label: "Community", href: "#about-us" },
+      { label: "Journal", href: "/blog" },
     ],
   },
   social: {

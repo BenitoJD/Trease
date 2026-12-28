@@ -277,9 +277,13 @@ export function Home() {
   };
 
   const goToResult = (href: string) => {
-    scrollToHash(href);
     setSearchOpen(false);
     setMobileSearchOpen(false);
+    if (href.startsWith("#")) {
+      scrollToHash(href);
+    } else {
+      window.location.assign(href);
+    }
   };
 
   const submitDesktopSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -338,16 +342,27 @@ export function Home() {
                 <MenuIcon />
               </button>
               <div className="rl-nav__group rl-nav__links">
-                {navLinks.map((link, i) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className="rl-pill rl-in"
-                    style={{ "--d": `${(1.45 + 0.07 * i).toFixed(2)}s` } as CSSProperties}
-                  >
-                    {link.label}
-                  </a>
-                ))}
+                {navLinks.map((link, i) =>
+                  link.href.startsWith("#") ? (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="rl-pill rl-in"
+                      style={{ "--d": `${(1.45 + 0.07 * i).toFixed(2)}s` } as CSSProperties}
+                    >
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="rl-pill rl-in"
+                      style={{ "--d": `${(1.45 + 0.07 * i).toFixed(2)}s` } as CSSProperties}
+                    >
+                      {link.label}
+                    </Link>
+                  ),
+                )}
               </div>
             </div>
 
@@ -796,7 +811,7 @@ export function Home() {
             {site.name}
           </a>
           <p className="rl-foot__tagline">
-            <mark>Your Aim,</mark> Your Way — Modern <mark>Shooting Ranges</mark> for
+            <mark>Your Aim,</mark> Your Way: Modern <mark>Shooting Ranges</mark> for
             Every Passion
           </p>
 
