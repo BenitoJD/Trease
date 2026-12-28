@@ -16,7 +16,7 @@ const jsonLd = {
     "@type": "Offer",
     name: plan.name,
     description: `${plan.sub} — ${plan.price} ${plan.period}`,
-    priceCurrency: "USD",
+    priceCurrency: "INR",
     price: plan.price.replace(/[^0-9.]/g, ""),
   })),
 };
