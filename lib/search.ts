@@ -92,9 +92,15 @@ export function searchSite(query: string, limit = 6): SearchItem[] {
       if (!tokens.every((token) => haystack.includes(token))) return null;
 
       const title = item.title.toLowerCase();
+      const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
       let score = 0;
       for (const token of tokens) {
-        if (title.includes(token)) score += 4;
+        if (titleWords.includes(token)) {
+          score += 8; // whole-word title match ranks highest
+          if (title.startsWith(token)) score += 2;
+        } else if (title.includes(token)) {
+          score += 4; // partial title match (e.g. "juniors")
+        }
         if (item.keywords.toLowerCase().includes(token)) score += 1;
       }
       return { item, score };
