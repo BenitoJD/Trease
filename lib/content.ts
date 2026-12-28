@@ -24,7 +24,7 @@ export const navLinks: NavLink[] = [
 export const hero = {
   ariaLabel: "Trisea Club",
   image: "/media/hero.jpg",
-  imageAlt: "Air rifle athlete in a red cap taking aim on a 10m indoor range",
+  imageAlt: "Indian 10m air pistol athlete taking aim at an indoor range",
   titleLine1: "Breathe, Focus, and Rediscover",
   titleLine2: "Life’s simple Pleasures",
   lede: "Discover the calm of 10m air rifle and air pistol shooting, and let every moment at Trisea Club remind you of the joy of true focus.",
@@ -58,7 +58,7 @@ export const hero = {
 export const intro = {
   outdoor: {
     image: "/media/intro-outdoor.jpg",
-    alt: "Air rifle athlete focusing down the sights at an indoor range",
+    alt: "Young Indian air rifle athlete holding his rifle at an indoor range",
     tag: "Air Rifle Range",
     title: "A calm, precision-built home for every shooter",
     href: "#facilities",
@@ -73,17 +73,17 @@ export const intro = {
     {
       src: "/media/intro-indoor.jpg",
       label: "Air rifle line",
-      alt: "Air rifle athlete taking aim during an indoor final",
+      alt: "Two Indian women air rifle athletes holding their rifles at an indoor range",
     },
     {
       src: "/media/intro-2.jpg",
-      label: "Air pistol lanes",
-      alt: "Two air pistol athletes aiming one-handed on an indoor range",
+      label: "Air rifle champions",
+      alt: "Indian air rifle champions Abhinav Bindra and Gagan Narang with their gold medals",
     },
     {
       src: "/media/intro-3.jpg",
       label: "Finals range",
-      alt: "Junior air rifle athletes competing side by side on the finals range",
+      alt: "Two Indian air rifle athletes in full competition gear on the range",
     },
   ],
   note: "Explore the ideal space to focus, train, and reach new heights. Where calm meets precision.",
@@ -129,23 +129,23 @@ export const programs = {
   gallery: [
     {
       src: "/media/prog-1.jpg",
-      alt: "Two air rifle athletes aiming down the range",
+      alt: "Indian air rifle athlete holding her rifle at an indoor range",
     },
     {
       src: "/media/prog-2.jpg",
-      alt: "Air rifle shooters firing at electronic targets",
+      alt: "Indian air pistol athlete holding his pistol and medal",
     },
     {
       src: "/media/prog-3.jpg",
-      alt: "Two air pistol shooters aiming one-handed at the range",
+      alt: "Indian air rifle athlete in full competition gear at Paris 2024",
     },
     {
       src: "/media/prog-4.jpg",
-      alt: "Squad of air rifle athletes training together",
+      alt: "Indian air rifle athlete smiling with her rifle on the range",
     },
     {
       src: "/media/prog-5.jpg",
-      alt: "Air pistol athlete taking aim down the lane",
+      alt: "Indian rifle athlete with her gold medal at the South Asian Games",
     },
   ],
   title: "Discover Excellence in Air Rifle, Air Pistol, and Beyond",
@@ -221,7 +221,7 @@ export const aim = {
   title: "We aim to empower shooters by instilling confidence",
   experience: {
     image: "/media/exp.jpg",
-    alt: "Air rifle athletes taking aim at an indoor championship range",
+    alt: "Indian 10m air pistol champions holding the national flag with their medals",
     title: "Experience",
     text: "Our coaching staff has over 12 years of experience",
     href: "#about-us",
@@ -235,7 +235,7 @@ export const aim = {
   },
   mini: {
     image: "/media/mini.jpg",
-    alt: "Air pistol athletes on the firing line at a competition",
+    alt: "Two Indian air rifle athletes in competition gear on the range",
     title: "Attention to Detail",
     face: "/media/avatar-4.jpg",
   },
@@ -314,15 +314,15 @@ export const team = {
     image: "/media/join-card.jpg",
   },
   coaches: [
-    { name: "Ethan Cole", role: "Air Rifle Coach", image: "/media/team-1.jpg" },
-    { name: "Amara Osei", role: "Air Pistol Coach", image: "/media/team-2.jpg" },
+    { name: "Arjun Mehta", role: "Air Rifle Coach", image: "/media/team-1.jpg" },
+    { name: "Meera Nair", role: "Air Pistol Coach", image: "/media/team-2.jpg" },
     {
-      name: "Marcus Reid",
+      name: "Rajeev Menon",
       role: "Head of Coaching",
       image: "/media/team-3.jpg",
     },
     {
-      name: "Lukas Weber",
+      name: "Ananya Iyer",
       role: "Junior Academy Coach",
       image: "/media/team-4.jpg",
     },

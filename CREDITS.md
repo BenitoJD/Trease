@@ -1,73 +1,74 @@
 # Image & font credits
 
 All photography used on this site lives in `public/media/` as optimised local copies. The
-originals come from Wikimedia Commons and Pexels, and each file below is listed with its
-author, licence and source. Several files are **adapted** (cropped, resized, colour-graded or
-duotoned, with gradients/watermarks added) for the Trisea Club design — those adaptations are
-released under the same licence as the source image.
+images celebrate **Indian 10m air rifle and 10m air pistol athletes** and Indian club coaches.
+Each file is listed below with its author, licence and source. Many files are **adapted**
+(cropped, resized, colour-graded/duotoned, with gradients/watermarks added) for the Trisea
+Club design — adaptations of CC BY-SA works remain under the same licence.
 
 If you replace any of these images with your own photography, please update this file too.
 
-## Wikimedia Commons — 10m air rifle & 10m air pistol (CC BY-SA 4.0)
+## Wikimedia Commons — Government of India / PIB (GODL-India)
 
-Created during the Buenos Aires 2018 Summer Youth Olympics. Author: **Martin Rulsch**
-(`User:DerHexer`), licensed **CC BY-SA 4.0**, via Wikimedia Commons. Adaptations: cropped,
-resized, JPEG-optimised; `plan-1.jpg`/`plan-2.jpg`/`join-card.jpg` are additionally duotoned
-with a club watermark; `exp.jpg`/`mini.jpg` have a subtle gradient for text legibility;
-`avatar-*.jpg` are face crops.
-
-| File in `public/media/` | Source image (Wikimedia Commons) | Author | Licence |
-| --- | --- | --- | --- |
-| `hero.jpg` | [Shooting at the 2018 Summer Youth Olympics – Boys' 10 metre air rifle 164](<https://commons.wikimedia.org/wiki/File:2018-10-07_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_10_metre_air_rifle_(Martin_Rulsch)_164.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `intro-outdoor.jpg` | [Boys' 10 metre air rifle 124](<https://commons.wikimedia.org/wiki/File:2018-10-07_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_10_metre_air_rifle_(Martin_Rulsch)_124.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `intro-indoor.jpg` | [Boys' 10 metre air rifle 151](<https://commons.wikimedia.org/wiki/File:2018-10-07_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_10_metre_air_rifle_(Martin_Rulsch)_151.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `intro-2.jpg` | [Mixed 10m Air Pistol – Gold medal match 17](<https://commons.wikimedia.org/wiki/File:2018-10-12_Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Mixed_10m_Air_Pistol_%E2%80%93_Gold_medal_match_(Martin_Rulsch)_17.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `intro-3.jpg` | [Girls' 10 metre air rifle 079](<https://commons.wikimedia.org/wiki/File:2018-10-08_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Girls%27_10_metre_air_rifle_(Martin_Rulsch)_079.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `prog-3.jpg` | [Mixed 10m Air Pistol – Gold medal match 11](<https://commons.wikimedia.org/wiki/File:2018-10-12_Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Mixed_10m_Air_Pistol_%E2%80%93_Gold_medal_match_(Martin_Rulsch)_11.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `prog-4.jpg` | [Girls' 10 metre air rifle 080](<https://commons.wikimedia.org/wiki/File:2018-10-08_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Girls%27_10_metre_air_rifle_(Martin_Rulsch)_080.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `prog-5.jpg` | [Mixed 10m Air Pistol – Bronze medal match 13](<https://commons.wikimedia.org/wiki/File:2018-10-12_Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Mixed_10m_Air_Pistol_%E2%80%93_Bronze_medal_match_(Martin_Rulsch)_13.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `fac-1.jpg` | [Boys' 10 metre air rifle 150](<https://commons.wikimedia.org/wiki/File:2018-10-07_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_10_metre_air_rifle_(Martin_Rulsch)_150.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `fac-2.jpg` | [Mixed 10m Air Pistol – Gold medal match 15](<https://commons.wikimedia.org/wiki/File:2018-10-12_Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Mixed_10m_Air_Pistol_%E2%80%93_Gold_medal_match_(Martin_Rulsch)_15.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `fac-3.jpg` | [Girls' 10 metre air rifle 066](<https://commons.wikimedia.org/wiki/File:2018-10-08_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Girls%27_10_metre_air_rifle_(Martin_Rulsch)_066.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `fac-4.jpg` | [Boys' 10 metre air rifle 148](<https://commons.wikimedia.org/wiki/File:2018-10-07_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Boys%27_10_metre_air_rifle_(Martin_Rulsch)_148.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `mini.jpg` | [Mixed 10m Air Pistol – Bronze medal match 04](<https://commons.wikimedia.org/wiki/File:2018-10-12_Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Mixed_10m_Air_Pistol_%E2%80%93_Bronze_medal_match_(Martin_Rulsch)_04.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `join-card.jpg` | [Girls' 10 metre air rifle 092](<https://commons.wikimedia.org/wiki/File:2018-10-08_Shooting_at_2018_Summer_Youth_Olympics_%E2%80%93_Girls%27_10_metre_air_rifle_(Martin_Rulsch)_092.jpg>) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-1.jpg` | Boys' 10 metre air rifle 150 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-2.jpg` | Boys' 10 metre air rifle 151 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-3.jpg` | Boys' 10 metre air rifle 148 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-4.jpg` | Mixed 10m Air Pistol – Gold medal match 17 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-5.jpg` | Boys' 10 metre air rifle 164 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-| `avatar-6.jpg` | Girls' 10 metre air rifle 079 (face crop) | Martin Rulsch | CC BY-SA 4.0 |
-
-Author links: [Martin Rulsch on Wikimedia Commons](https://commons.wikimedia.org/wiki/User:DerHexer).
-Licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-## Wikimedia Commons — 10m air rifle mixed international (CC BY-SA 4.0)
-
-Author: **BugWarp**, licensed **CC BY-SA 4.0**, via Wikimedia Commons. Adaptations: cropped,
-resized, JPEG-optimised; `plan-1.jpg` duotoned with a club watermark.
+Official photographs from the Ministry of Youth Affairs and Sports / Press Information
+Bureau, Government of India, shot at the XIX Commonwealth Games 2010 Delhi, the 12th South
+Asian Games 2016 and national championships. Licensed under the **Government Open Data
+License – India (GODL-India)** (attribution required), via Wikimedia Commons. Adaptations:
+cropped, resized, JPEG-optimised; `exp.jpg` has a subtle dark gradient for text legibility;
+`plan-1.jpg`/`join-card.jpg` are duotoned with a club watermark.
 
 | File in `public/media/` | Source image (Wikimedia Commons) | Author | Licence |
 | --- | --- | --- | --- |
-| `prog-1.jpg` | [10m Air Rifle Mixed International 2018 YOG (59)](<https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(59).jpg>) | BugWarp | CC BY-SA 4.0 |
-| `prog-2.jpg` | [10m Air Rifle Mixed International 2018 YOG (60)](<https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(60).jpg>) | BugWarp | CC BY-SA 4.0 |
-| `exp.jpg` | [10m Air Rifle Mixed International 2018 YOG (58)](<https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(58).jpg>) | BugWarp | CC BY-SA 4.0 |
-| `plan-1.jpg` | [10m Air Rifle Mixed International 2018 YOG (63)](<https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(63).jpg>) | BugWarp | CC BY-SA 4.0 |
+| `hero.jpg, fac-2.jpg, join-card.jpg` | [XIX Commonwealth Games-2010 Delhi India's Gurpreet at 10m Air Pistol Shooting event, in New Delhi on October 07, 2010.jpg](<https://commons.wikimedia.org/wiki/File:XIX_Commonwealth_Games-2010_Delhi_India%27s_Gurpreet_at_10m_Air_Pistol_Shooting_event,_in_New_Delhi_on_October_07,_2010.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `exp.jpg` | [XIX Commonwealth Games-2010 Delhi India's Gurpreet and Omkar win Gold in 10m Air Pistol Shooting event, in New Delhi on October 07, 2010.jpg](<https://commons.wikimedia.org/wiki/File:XIX_Commonwealth_Games-2010_Delhi_India%27s_Gurpreet_and_Omkar_win_Gold_in_10m_Air_Pistol_Shooting_event,_in_New_Delhi_on_October_07,_2010.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `intro-indoor.jpg, plan-1.jpg` | [A. Chandela (INDIA) won Gold Medal, E Koshy (INDIA) won Silver Medal and Pooja Ghatkar (INDIA) won Bronze Medal, in the Women’s 10m Air Rifle event, at the 12th South Asian Games-2016, in Guwahati on February 10, 2016.jpg](<https://commons.wikimedia.org/wiki/File:A._Chandela_(INDIA)_won_Gold_Medal,_E_Koshy_(INDIA)_won_Silver_Medal_and_Pooja_Ghatkar_(INDIA)_won_Bronze_Medal,_in_the_Women%E2%80%99s_10m_Air_Rifle_event,_at_the_12th_South_Asian_Games-2016,_in_Guwahati_on_February_10,_2016.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `intro-2.jpg, fac-3.jpg` | [XIX Commonwealth Games-2010 Delhi Abhinav Bindra and Gagan Narang of India won the gold medal in 10m Air Rifle Men (Pair) event, at Dr. Karni Singh Shooting Range, in New Delhi on October 05, 2010.jpg](<https://commons.wikimedia.org/wiki/File:XIX_Commonwealth_Games-2010_Delhi_Abhinav_Bindra_and_Gagan_Narang_of_India_won_the_gold_medal_in_10m_Air_Rifle_Men_(Pair)_event,_at_Dr._Karni_Singh_Shooting_Range,_in_New_Delhi_on_October_05,_2010.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `fac-1.jpg` | [Chain Singh of India won Gold Medal, M. Chowthury of Bangladesh won Silver Medal and Gagan Narang of India won Bronze Medal in Men’s 10m Air Rifle individual, at the 12th South Asian Games-2016, in Guwahati.jpg](<https://commons.wikimedia.org/wiki/File:Chain_Singh_of_India_won_Gold_Medal,_M._Chowthury_of_Bangladesh_won_Silver_Medal_and_Gagan_Narang_of_India_won_Bronze_Medal_in_Men%E2%80%99s_10m_Air_Rifle_individual,_at_the_12th_South_Asian_Games-2016,_in_Guwahati.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `prog-2.jpg` | [The Gold Medal Winner Saurabh Choudhary (Allahabad) in the 10M Air Pistol event for boys, in New Delhi on February 04, 2018.jpg](<https://commons.wikimedia.org/wiki/File:The_Gold_Medal_Winner_Saurabh_Choudhary_(Allahabad)_in_the_10M_Air_Pistol_event_for_boys,_in_New_Delhi_on_February_04,_2018.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `prog-4.jpg` | [Pooja Ghatkar at the 12th South Asian Games 2016.jpg](<https://commons.wikimedia.org/wiki/File:Pooja_Ghatkar_at_the_12th_South_Asian_Games_2016.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
+| `prog-5.jpg` | [Anjum Moudgil of India won Gold Medal in Women’s 50m Rifle Shooting, at the 12th South Asian Games-2016, in Guwahati on February 13, 2016.jpg](<https://commons.wikimedia.org/wiki/File:Anjum_Moudgil_of_India_won_Gold_Medal_in_Women%E2%80%99s_50m_Rifle_Shooting,_at_the_12th_South_Asian_Games-2016,_in_Guwahati_on_February_13,_2016.jpg>) | Ministry of Youth Affairs and Sports, Government of India (PIB) | GODL-India |
 
-`plan-2.jpg` is an adaptation of the same source as `mini.jpg` (Bronze medal match 04 by
-Martin Rulsch, CC BY-SA 4.0), duotoned with a club watermark.
+Licence: [GODL-India](https://commons.wikimedia.org/wiki/Template:GODL-India) — attribution:
+Ministry of Youth Affairs and Sports, Government of India / Press Information Bureau.
 
-## Pexels — team / coach portraits (Pexels License)
+## Wikimedia Commons — other free licences
+
+| File in `public/media/` | Source image (Wikimedia Commons) | Author | Licence |
+| --- | --- | --- | --- |
+| `prog-1.jpg` | [Elavenil Valarivan.jpg](<https://commons.wikimedia.org/wiki/File:Elavenil_Valarivan.jpg>) | Elavenil Valarivan / BBC World Service India Pvt. Ltd. | CC BY-SA 4.0 |
+| `intro-3.jpg, mini.jpg` | [PRIYANSHU PANDEY IN GERMANY 2015.jpg](<https://commons.wikimedia.org/wiki/File:PRIYANSHU_PANDEY_IN_GERMANY_2015.jpg>) | Shooterpriyanshu | CC BY-SA 4.0 |
+| `fac-4.jpg` | [Nihal Paris 2024 Paralympics.jpg](<https://commons.wikimedia.org/wiki/File:Nihal_Paris_2024_Paralympics.jpg>) | TIMESOFTODAY | CC BY-SA 4.0 |
+| `intro-outdoor.jpg, plan-2.jpg` | [Arnab Sharar.jpg](<https://commons.wikimedia.org/wiki/File:Arnab_Sharar.jpg>) | Lass0171 | CC0 |
+| `prog-3.jpg` | [Ramita Jindal (240729-A-UW671-1002) (cropped).jpg](<https://commons.wikimedia.org/wiki/File:Ramita_Jindal_(240729-A-UW671-1002)_(cropped).jpg>) | Sgt. 1st Class Kulani Lakanaria, U.S. Army | Public domain |
+
+Notes: `intro-3.jpg`/`mini.jpg` are cropped/resized/darkened adaptations of the CC BY-SA 4.0
+Priyanshu Pandey photo (adaptations remain CC BY-SA 4.0). `prog-3.jpg` is a crop of a U.S.
+Army photo of Indian shooter Ramita Jindal at the Paris 2024 Olympics (public domain).
+`intro-outdoor.jpg`/`plan-2.jpg` are cropped/resized/tinted adaptations of the CC0 photo of
+Arnab Sharar. `prog-1.jpg` is a resized crop of Elavenil Valarivan's CC BY-SA 4.0 portrait;
+`fac-4.jpg` is a crop of the CC BY-SA 4.0 Nihal Paris 2024 Paralympics photo.
+Licences: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Pexels — Indian coach & community portraits (Pexels License)
 
 Free to use under the [Pexels License](https://www.pexels.com/license/); attribution is not
-required but is given here. Adaptations: square crops and resizing.
+required but is given here. Adaptations: square crops and resizing. These are illustrative
+stock portraits for the fictional/placeholder coach names in `lib/content.ts` (the people
+shown are not real Trisea Club coaches).
 
 | File in `public/media/` | Photo | Author | Source |
 | --- | --- | --- | --- |
-| `team-1.jpg` | Coach with Whistle on his Mouth | cottonbro studio | <https://www.pexels.com/photo/coach-with-whistle-on-his-mouth-7207352/> |
-| `team-2.jpg` | Moody Portrait of Woman Posing in Black Dress | DAVID BARAHONA | <https://www.pexels.com/photo/moody-portrait-of-woman-posing-in-black-dress-34921744/> |
-| `team-3.jpg` | Confident Coach in Indoor Basketball Court | Drago Rapovac | <https://www.pexels.com/photo/confident-coach-in-indoor-basketball-court-40756090/> |
-| `team-4.jpg` | A Man Wearing a Puffer Jacket in a Stadium | Tima Miroshnichenko | <https://www.pexels.com/photo/a-man-wearing-a-puffer-jacket-in-a-stadium-6077798/> |
+| `team-1.jpg` | A Bearded Man in Black Shirt Sitting | Atul Choudhary | <https://www.pexels.com/photo/a-bearded-man-in-black-shirt-sitting-7089664/> |
+| `team-2.jpg` | Photograph of a Woman Smiling | Kindel Media | <https://www.pexels.com/photo/photograph-of-a-woman-smiling-7688183/> |
+| `team-3.jpg` | A Portrait of an Elderly Man with Mustache | Lisa and everlast jorney | <https://www.pexels.com/photo/a-portrait-of-an-elderly-man-with-mustache-16447736/> |
+| `team-4.jpg` | Portrait of a Woman Wearing Eyeglasses | JS Shariff | <https://www.pexels.com/photo/portrait-of-a-woman-wearing-eyeglasses-21325251/> |
+| `avatar-1.jpg` | Portrait of a Young Man in Urban Setting | Dream_ maKkerzz | <https://www.pexels.com/photo/portrait-of-a-young-man-in-urban-setting-29153201/> |
+| `avatar-2.jpg` | Relaxed Woman Practicing Yoga Outdoors in Bengaluru | Anil Sharma | <https://www.pexels.com/photo/relaxed-woman-practicing-yoga-outdoors-in-bengaluru-30945117/> |
+| `avatar-3.jpg` | Portrait of a Man with Black Turban Outdoors | Ravinder Ravi | <https://www.pexels.com/photo/portrait-of-a-man-with-black-turban-outdoors-39968516/> |
+| `avatar-4.jpg` | Woman Practicing Yoga Outdoors in Nature | Anil Sharma | <https://www.pexels.com/photo/woman-practicing-yoga-outdoors-in-nature-37017518/> |
+| `avatar-5.jpg` | Portrait of a Man Outdoors in Daylight | Ravinder Ravi | <https://www.pexels.com/photo/portrait-of-a-man-outdoors-in-daylight-40092082/> |
+| `avatar-6.jpg` | A Man Wearing a Shirt | Sagar Ahire | <https://www.pexels.com/photo/a-man-wearing-a-shirt-17960004/> |
 
 ## Font
 
@@ -83,7 +84,9 @@ content are original to this repository.
 
 ## Licence of adaptations
 
-Where source material is CC BY-SA 4.0 (all Wikimedia Commons photographs listed above), the
+Where source material is CC BY-SA 4.0 (the Wikimedia Commons photographs listed above), the
 adapted image files in `public/media/` are likewise licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and must be credited to the
-authors above if redistributed or modified.
+authors above if redistributed or modified. GODL-India material requires attribution to the
+Government of India; CC0 and public-domain material has no restrictions; Pexels photos
+remain under the Pexels License.

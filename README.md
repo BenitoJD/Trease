@@ -6,8 +6,8 @@ route handlers in one codebase, no external services required to run.
 
 The layout follows the Rallyo Club reference UI/UX end to end (hero + notch, scroll-reveal
 sections, sliders, tabs, carousels, share, floating dock, mobile menu, footer join form) with
-Trisea Club branding, shooting-specific copy and real air rifle / air pistol photography from
-the internet.
+Trisea Club branding, shooting-specific copy and real photography of **Indian** air rifle /
+air pistol athletes and Indian club coaches.
 
 **Production:** <https://trisea.club> — runs on the manageserver VPS (`45.196.196.10`) behind
 nginx (TLS via Let's Encrypt) → HAProxy → blue/green Docker slots, deployed by GitHub Actions
@@ -249,11 +249,18 @@ GitHub main push
 
 See **[CREDITS.md](./CREDITS.md)**. Summary:
 
-- Air rifle & air pistol photography from Wikimedia Commons by **Martin Rulsch** and
-  **BugWarp** — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Several
-  files are cropped/colour-graded; adaptations remain CC BY-SA 4.0 with attribution.
-- Coach portraits from **Pexels** (cottonbro studio, DAVID BARAHONA, Drago Rapovac, Tima
-  Miroshnichenko) under the Pexels License.
+- **Indian 10m air rifle & 10m air pistol athletes** — official Government of India /
+  Press Information Bureau photographs (GODL-India) from the 2010 Commonwealth Games, 2016
+  South Asian Games and national events (Gurpreet Singh in action, Bindra & Narang, Gagan
+  Narang & Chain Singh, Saurabh Chaudhary, Pooja Ghatkar, Anjum Moudgil, Apurvi Chandela &
+  Elizabeth Koshy, Gurpreet & Omkar) through Wikimedia Commons.
+- Additional Indian athlete photos from Wikimedia Commons: Elavenil Valarivan and Priyanshu
+  Pandey (CC BY-SA 4.0), Nihal at the Paris 2024 Paralympics (CC BY-SA 4.0), Arnab Sharar
+  (CC0) and Ramita Jindal at Paris 2024 (U.S. Army, public domain). Files are cropped /
+  colour-graded / duotoned for the design; CC BY-SA adaptations remain CC BY-SA 4.0.
+- Indian coach and community portraits from **Pexels** (Atul Choudhary, Kindel Media,
+  Lisa and everlast jorney, JS Shariff, Dream_ maKkerzz, Anil Sharma, Ravinder Ravi, Sagar
+  Ahire) under the Pexels License.
 - **Inter** font by Rasmus Andersson / The Inter Project Authors — SIL OFL 1.1.
 - Code in this repository is MIT licensed (see [LICENSE](./LICENSE)); third-party assets keep
   their own licences.
