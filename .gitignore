@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Environment / secrets
+.env
+.env.*
+*.local
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+out/
+target/
+
+# Logs
+*.log
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
