@@ -1,0 +1,174 @@
+{
+  "slug": "issf-10m-scoring-rings-decimal-scores-finals",
+  "title": "How ISSF 10m Scoring Works: Rings, Decimal Scores and Finals",
+  "excerpt": "A beginner-friendly explanation of 10m air rifle and air pistol scoring, from target rings and decimal values to qualification and finals.",
+  "quickAnswer": "In ISSF 10m shooting, each shot is scored by the ring it touches on the target. Electronic targets record decimal scores to one tenth of a ring. Individual qualification is 60 shots, and the top eight shooters advance to a final where scores start again from zero.",
+  "keyTakeaways": [
+    "A shot scores the value of the ring it touches, with higher rings worth more.",
+    "Electronic targets show decimal scores such as 10.4 for finer ranking.",
+    "Individual qualification is 60 shots at 10 metres.",
+    "The top eight qualify for the final, and final scores begin at zero."
+  ],
+  "category": "competition",
+  "author": "trisea-editorial",
+  "publishedAt": "2026-12-28T08:00:00.000Z",
+  "readTimeMinutes": 5,
+  "heroImage": {
+    "src": "/blog/issf-10m-scoring-rings-decimal-scores-finals/hero.jpg",
+    "alt": "Young air rifle athletes aiming at electronic targets on an indoor range",
+    "credit": "BugWarp",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(60).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:10m_Air_Rifle_Mixed_International_2018_YOG_(60).jpg",
+    "width": 1600,
+    "height": 1000
+  },
+  "inlineImages": [
+    {
+      "src": "/blog/issf-10m-scoring-rings-decimal-scores-finals/inline-1.jpg",
+      "alt": "Medallists standing on the podium after a 10m air rifle mixed international final",
+      "caption": "A final turns qualification scores into a fresh medal contest with no carry-over.",
+      "credit": "BugWarp",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_10m_Air_Rifle_Mixed_International_Victory_Ceremony_(87).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shooting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_10m_Air_Rifle_Mixed_International_Victory_Ceremony_(87).jpg",
+      "width": 1200,
+      "height": 800
+    }
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "New shooters and parents often understand the basic idea of a shooting target but are not sure how a match is counted. Does a shot count as ten or ten point something? Why does a shooter who placed first in qualification sometimes miss the podium? A clear picture of ISSF scoring makes watching a match much more enjoyable."
+    },
+    {
+      "type": "paragraph",
+      "text": "The good news is that the core idea is simple. Every shot lands in a scoring ring, higher rings are worth more, and the totals decide who advances and who wins."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "How a 10m target is scored"
+    },
+    {
+      "type": "paragraph",
+      "text": "A 10m air rifle or air pistol target has a bullseye at the centre made of numbered scoring rings. The highest-value ring is the ten, and the rings count down as they move outward. A shot scores the value of the highest ring it touches or breaks. If a shot clips the line of the ten ring, it counts as a ten."
+    },
+    {
+      "type": "paragraph",
+      "text": "Air rifle and air pistol targets are not the same size because the events have different demands. Air rifle shooters aim at a much smaller ten-ring, while the air pistol ten-ring is larger. Both are shot from 10 metres in a standing position. This is why a score of 600 in air rifle and a score of 600 in air pistol represent different levels of precision."
+    },
+    {
+      "type": "list",
+      "style": "bullet",
+      "items": [
+        "The ten ring is the centre and the highest-value ring.",
+        "A shot scores the value of the highest ring it touches.",
+        "Air rifle and air pistol use different target ring sizes.",
+        "Shots are fired at 10 metres from a standing position."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Decimal scoring explained"
+    },
+    {
+      "type": "paragraph",
+      "text": "Paper targets can only give whole ring values easily, but electronic targets can measure a shot much more finely. They display a decimal score to one tenth of a point, such as 10.4 or 9.8. A shot closer to the centre of the ten ring earns a higher decimal value than a shot that barely touches the ten ring."
+    },
+    {
+      "type": "paragraph",
+      "text": "Decimal scoring makes ties much less common and gives shooters useful feedback. A string of 10.4s is more consistent than a string of 10.0s and 10.9s mixed together, even if the whole-number totals look similar. When you look at your monitor after a series, read the decimals as information, not as a verdict on your ability."
+    },
+    {
+      "type": "callout",
+      "tone": "note",
+      "heading": "Watch the series, not just the total",
+      "body": "A single 10.8 is less useful than five steady 10.2s. Consistent decimals show that your routine is repeating, which is what you want on match day."
+    },
+    {
+      "type": "image",
+      "imageIndex": 0,
+      "caption": "A final turns qualification scores into a fresh medal contest with no carry-over."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "From 60 shots to the final"
+    },
+    {
+      "type": "paragraph",
+      "text": "In individual ISSF 10m air rifle and 10m air pistol events, shooters fire 60 competition shots in qualification. On electronic targets these are scored in decimals, and the total places every shooter on the results list. The top eight shooters advance to the final."
+    },
+    {
+      "type": "paragraph",
+      "text": "The final is a separate contest. Qualification scores are not carried forward, so every finalist starts again from zero. Finalists fire a set number of shots while the field is reduced in stages, and each shot is scored in decimals. This is why a strong qualification score gets you into the final but does not protect you once the final begins."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Ties and mixed team events"
+    },
+    {
+      "type": "paragraph",
+      "text": "If two shooters finish with the same score at a key position, organisers apply the tie rules in the ISSF regulations for that event. Depending on the stage and event, a tie may be settled by a shoot-off or another counted criterion. Watching the range officer and the scoreboard during a tie is part of understanding how a match is run."
+    },
+    {
+      "type": "paragraph",
+      "text": "Mixed team events combine two partners in a pair. Each partner fires a set number of shots, their scores add together and the pairs at the top progress to their own final. The details are slightly different from the individual events, so check the event programme before you watch or enter."
+    },
+    {
+      "type": "quote",
+      "quote": "Scoring tells you what happened. Your routine decides what happens next. Keep them separate in your head.",
+      "attribution": "Trisea coaching team",
+      "role": "Match preparation"
+    },
+    {
+      "type": "paragraph",
+      "text": "The next time you watch a 10m match, follow the rings, the decimals and the final reset together. You will see why a qualification leader can still be caught and why a calm final series matters so much."
+    },
+    {
+      "type": "paragraph",
+      "text": "At Trisea Club, beginners start with simple rings and clear feedback before worrying about decimal scores. Once the basics feel steady, a coach can explain match formats and help you prepare for your first competition."
+    },
+    {
+      "type": "paragraph",
+      "text": "When you read your own scorecard, look at each series as a small story. One high decimal followed by a low one often points to a rushed shot or a fading hold, while a row of steady decimals shows a repeatable routine. Bring that pattern to your coach instead of only bringing the final total."
+    },
+    {
+      "type": "paragraph",
+      "text": "Try watching one local final after you understand qualification scoring. Notice how shooters reset between shots and how the standings change during the final. Seeing the format in action makes the rules feel much simpler than reading them alone."
+    },
+    {
+      "type": "ctaBanner",
+      "heading": "Learn match scoring on the range",
+      "body": "Book a lane at Trisea Club and practise a timed 60-shot card with a coach beside you.",
+      "buttonLabel": "Book a match practice",
+      "buttonHref": "/#contact"
+    }
+  ],
+  "sources": [
+    {
+      "title": "International Shooting Sport Federation: rules and event information",
+      "url": "https://www.issf-sports.org/",
+      "publisher": "ISSF"
+    },
+    {
+      "title": "National Rifle Association of India",
+      "url": "https://thenrai.in/",
+      "publisher": "NRAI"
+    }
+  ],
+  "seo": {
+    "title": "How ISSF 10m Scoring Works: Rings, Decimals and Finals",
+    "description": "Understand ISSF 10m air rifle and air pistol scoring: target rings, decimal scores, 60-shot qualification, top eight finals and ties."
+  },
+  "status": "published",
+  "aiGenerated": true,
+  "slotKey": "2026-12-28:morning",
+  "model": "trisea-editorial-batch",
+  "createdAt": "2026-12-28T08:00:00.000Z"
+}

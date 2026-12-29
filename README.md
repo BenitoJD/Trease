@@ -444,13 +444,15 @@ GitHub main push (or blog-agent workflow dispatch)
   lock release plus run logging.
 - CLI checks with `--mock --force --json` using temporary `BLOG_CONTENT_DIR` and
   `BLOG_PUBLIC_DIR`: created a post, hero and inline JPEG, `images.json`, `runs.json` and no
-  dash characters. Live seed run created all six launch guides through the pipeline with
-  curated inline Wikimedia photos and local hero images.
+  dash characters. Editorial pipeline runs created all 16 current guides: 6 launch guides plus
+  a 10-guide second batch, each through schema validation, word count checks, source mapping
+  and credited Wikimedia Commons image download/processing.
 - Local production server and standalone server checks: `/blog` 200 with expected headings,
-  six published guides, categories, search results, guide pages with quick answer, takeaways,
-  TOC, sources, JSON-LD, credits and related guides, `/blog/rss.xml` valid RSS, `/sitemap.xml`
-  includes guides, unknown guide returns 404, `/api/blog/agent` returns 405 for GET and 401 for
-  missing bearer token when configured (503 when unconfigured).
+  16 published guides across 5 categories, pagination (3 pages at 6 guides per page), search
+  results, guide pages with quick answer, takeaways, TOC, sources, JSON-LD, credits and related
+  guides, `/blog/rss.xml` valid RSS, `/sitemap.xml` includes all guides, unknown guide returns
+  404, `/api/blog/agent` returns 405 for GET and 401 for missing bearer token when configured
+  (503 when unconfigured).
 - Repo-wide scan confirms zero en dash, em dash or horizontal bar characters in tracked text
   files (code, content, JSON, CSS, workflows and docs).
 - Live production checks on `https://trisea.club` after deploy: TLS redirects (HTTP→HTTPS,
@@ -473,9 +475,11 @@ See **[CREDITS.md](./CREDITS.md)**. Summary:
 - Indian coach and community portraits from **Pexels** (Atul Choudhary, Kindel Media, Lisa
   and everlast jorney, JS Shariff, Dream_ maKkerzz, Anil Sharma, Ravinder Ravi, Sagar Ahire)
   under the Pexels License.
-- **Trisea Journal launch photos** in `public/blog/`: reused credited Trisea images plus
-  Wikimedia Commons photos by BugWarp (CC BY-SA 4.0), U.S. Army (CC BY 2.0) and Downunder 75
-  (CC BY-SA 4.0); each post and `content/blog/images.json` records the exact credit and source.
+- **Trisea Journal photos** in `public/blog/`: reused credited Trisea images plus Wikimedia
+  Commons photos by BugWarp (CC BY-SA 4.0), Martin Rulsch (CC BY-SA 4.0), U.S. Army (CC BY 2.0),
+  Downunder 75 (CC BY-SA 4.0) and U.S. Army public domain finals photos of Sagen Maddalena; each
+  post and `content/blog/images.json` records the exact credit and source. All 32 current
+  Journal images have unique hashes and source URLs.
 - **Inter** font, by Rasmus Andersson and The Inter Project Authors, SIL OFL 1.1.
 - Code in this repository is MIT licensed (see [LICENSE](./LICENSE)); third-party assets keep
   their own licences.
