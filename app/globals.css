@@ -301,16 +301,16 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 .rl-exp__go{color:#111;background:#fff;border-radius:50%;place-items:center;width:62px;height:62px;display:grid;position:absolute;bottom:20px;right:20px}
 .rl-exp__go svg{width:24px;height:24px}
 .rl-gauge{background:#fff;border-radius:20px;flex-direction:column;justify-content:space-between;padding:18px 16px;display:flex}
-.rl-gauge__dial{aspect-ratio:1;background:conic-gradient(from 0deg, #f5f3f9 0 3%, #fbd6c6 10%, #fe7439 45%, #ff7a3d 62%, #fbe3d9 74%, #f5f3f9 80%);border-radius:50%;align-self:center;width:128px;position:relative}
+.rl-gauge__dial{--dial:128px;--marker:calc(var(--dial) * .125);--orbit:calc(var(--dial) * .435);aspect-ratio:1;background:conic-gradient(from 0deg, #f5f3f9 0 3%, #fbd6c6 10%, #fe7439 45%, #ff7a3d 62%, #fbe3d9 74%, #f5f3f9 80%);border-radius:50%;align-self:center;width:var(--dial);position:relative}
 .rl-gauge__face{text-align:center;background:#fff;border-radius:50%;place-content:center;display:grid;position:absolute;inset:13%;box-shadow:0 4px 14px #0000000f}
 .rl-gauge__face i{color:#444;font-size:6px;font-style:normal;position:absolute;translate:-50% -50%}
 .rl-gauge__face b{color:#111;font-size:13px;font-weight:500;line-height:1}
 .rl-gauge__face small{color:#999;margin-top:3px;font-size:7px}
-.rl-gauge__moon,.rl-gauge__sun{background:#fff;border-radius:50%;width:16px;height:16px;position:absolute;box-shadow:0 2px 6px #0000001f}
-.rl-gauge__moon{top:2%;left:52%}
-.rl-gauge__sun{top:62%;left:2%}
-.rl-gauge__moon:after,.rl-gauge__sun:after{content:"";background:#fe7439;border-radius:50%;position:absolute;inset:4px}
-.rl-gauge__sun:after{background:#111;inset:5px}
+.rl-gauge__moon,.rl-gauge__sun{--angle:0deg;background:#fff;border-radius:50%;width:var(--marker);height:var(--marker);position:absolute;top:50%;left:50%;box-shadow:0 2px 6px #0000001f;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--orbit) * -1)) rotate(calc(var(--angle) * -1))}
+.rl-gauge__moon{--angle:24deg}
+.rl-gauge__sun{--angle:236deg}
+.rl-gauge__moon:after,.rl-gauge__sun:after{content:"";background:#fe7439;border-radius:50%;position:absolute;inset:25%}
+.rl-gauge__sun:after{background:#111;inset:31.25%}
 .rl-gauge__title{color:#111;letter-spacing:-.03em;margin:14px 0 0;font-size:20px;font-weight:400;line-height:25px}
 .rl-aim__minis{gap:12px;display:grid}
 .rl-mini{color:#fff;background:#3e6a3c;border-radius:20px;min-height:140px;position:relative;overflow:hidden}
@@ -499,11 +499,10 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 .rl-exp__go{right:calc(37 * var(--u));top:calc(326 * var(--u));width:calc(89 * var(--u));height:calc(89 * var(--u));bottom:auto}
 .rl-exp__go svg{width:calc(32 * var(--u));height:calc(32 * var(--u))}
 .rl-gauge{height:calc(325 * var(--u));padding:calc(56 * var(--u)) calc(31 * var(--u)) calc(24 * var(--u));border-radius:calc(22 * var(--u));grid-area:1/2}
-.rl-gauge__dial{width:calc(176 * var(--u))}
+.rl-gauge__dial{--dial:calc(176 * var(--u))}
 .rl-gauge__face b{font-size:calc(15 * var(--u))}
 .rl-gauge__face small{font-size:calc(9 * var(--u))}
 .rl-gauge__face i{font-size:calc(7 * var(--u))}
-.rl-gauge__moon,.rl-gauge__sun{width:calc(22 * var(--u));height:calc(22 * var(--u))}
 .rl-gauge__title{font-size:calc(26.5 * var(--u));line-height:calc(31 * var(--u))}
 .rl-mini{height:calc(217 * var(--u));border-radius:calc(20 * var(--u));min-height:0}
 .rl-mini__plus{top:calc(17 * var(--u));left:calc(21 * var(--u));width:calc(42 * var(--u));height:calc(42 * var(--u))}
@@ -795,7 +794,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-aim__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rl-gauge { min-width: 0; }
   .rl-aim__minis { min-width: 0; }
-  .rl-gauge__dial { width: clamp(104px, 33vw, 128px); }
+  .rl-gauge__dial { --dial: clamp(104px, 33vw, 128px); }
 }
 
 /* --- Large / tall desktops (1440p, 4K, ultra-wide): cap the hero height so it
@@ -872,7 +871,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
 
   /* Gauge + attention card */
   .rl-gauge { padding: 16px 12px; }
-  .rl-gauge__dial { width: 104px; }
+  .rl-gauge__dial { --dial: 104px; }
   .rl-gauge__title { margin-top: 12px; font-size: 18px; line-height: 22px; }
   .rl-mini__plus { top: 10px; left: 12px; width: 28px; height: 28px; }
   .rl-mini__plus svg { width: 14px; height: 14px; }
@@ -924,7 +923,7 @@ to{clip-path:inset(-10% 0 -20%);opacity:1}
   .rl-exp__go { right: 10px; bottom: 10px; width: 38px; height: 38px; }
   .rl-exp__go svg { width: 15px; height: 15px; }
 
-  .rl-gauge__dial { width: 92px; }
+  .rl-gauge__dial { --dial: 92px; }
   .rl-mini__face { width: 36px; height: 36px; }
 
   .rl-plan { padding: 76px 12px 22px; }
